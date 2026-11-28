@@ -61,12 +61,26 @@ function initOverlay(): void {
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+      }
+      .top-bar.dragging {
+        cursor: grabbing;
       }
       .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         font-weight: 600;
         font-size: 14px;
         letter-spacing: -0.01em;
         color: var(--text);
+      }
+      .drag-grip {
+        color: var(--text-3);
+        font-size: 12px;
+        letter-spacing: -1px;
       }
       .brand b {
         font-weight: 600;
@@ -360,8 +374,8 @@ function initOverlay(): void {
       }
     </style>
     <div class="card" id="overlay-card">
-      <div class="top-bar">
-        <span class="brand">Context<b>Cue</b></span>
+      <div class="top-bar" id="overlay-drag-handle" title="Drag to move ContextCue anywhere on the screen">
+        <span class="brand"><span class="drag-grip" aria-hidden="true">⋮⋮</span>Context<b>Cue</b></span>
         <div class="badges">
           <button
             id="btn-upload-doc"
@@ -456,12 +470,94 @@ function initOverlay(): void {
   const overlayDocBanner = shadow.getElementById("overlay-doc-banner") as HTMLElement;
 
   const overlayCard = shadow.getElementById("overlay-card") as HTMLElement;
+  const dragHandle = shadow.getElementById("overlay-drag-handle") as HTMLElement;
   const btnMinimize = shadow.getElementById("btn-minimize") as HTMLButtonElement;
+
+  let isDragging = false;
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+
+  function clampPosition(left: number, top: number): { left: number; top: number } {
+    const rect = host.getBoundingClientRect();
+    const width = rect.width || 360;
+    const height = rect.height || 56;
+    const maxLeft = Math.max(8, window.innerWidth - width - 8);
+    const maxTop = Math.max(8, window.innerHeight - height - 8);
+    return {
+      left: Math.min(Math.max(8, left), maxLeft),
+      top: Math.min(Math.max(8, top), maxTop),
+    };
+  }
+
+  function applyFixedCoordinates(left: number, top: number): void {
+    const clamped = clampPosition(left, top);
+    host.style.left = `${Math.round(clamped.left)}px`;
+    host.style.top = `${Math.round(clamped.top)}px`;
+    host.style.right = "auto";
+    host.style.bottom = "auto";
+  }
+
+  dragHandle.addEventListener("pointerdown", (e: PointerEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target && target.closest("button, input, summary, a")) {
+      return;
+    }
+    if (e.button !== 0) {
+      return;
+    }
+    const rect = host.getBoundingClientRect();
+    isDragging = true;
+    dragOffsetX = e.clientX - rect.left;
+    dragOffsetY = e.clientY - rect.top;
+    dragHandle.classList.add("dragging");
+    dragHandle.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  dragHandle.addEventListener("pointermove", (e: PointerEvent) => {
+    if (!isDragging) return;
+    applyFixedCoordinates(e.clientX - dragOffsetX, e.clientY - dragOffsetY);
+  });
+
+  function finishDrag(e: PointerEvent): void {
+    if (!isDragging) return;
+    isDragging = false;
+    dragHandle.classList.remove("dragging");
+    if (dragHandle.hasPointerCapture(e.pointerId)) {
+      dragHandle.releasePointerCapture(e.pointerId);
+    }
+    const rect = host.getBoundingClientRect();
+    void chrome.storage.local.set({
+      overlayPosition: { left: Math.round(rect.left), top: Math.round(rect.top) },
+    });
+  }
+
+  dragHandle.addEventListener("pointerup", finishDrag);
+  dragHandle.addEventListener("pointercancel", finishDrag);
+
+  window.addEventListener("resize", () => {
+    if (host.style.left && host.style.top && host.style.left !== "auto") {
+      const rect = host.getBoundingClientRect();
+      applyFixedCoordinates(rect.left, rect.top);
+    }
+  });
+
+  void chrome.storage.local.get(["overlayPosition"]).then((data) => {
+    const pos = data?.overlayPosition as { left?: number; top?: number } | undefined;
+    if (pos && typeof pos.left === "number" && typeof pos.top === "number") {
+      applyFixedCoordinates(pos.left, pos.top);
+    }
+  });
+
   btnMinimize.addEventListener("click", () => {
     const minimized = overlayCard.classList.toggle("min");
     btnMinimize.setAttribute("aria-expanded", String(!minimized));
     btnMinimize.setAttribute("aria-label", minimized ? "Expand ContextCue" : "Minimize ContextCue");
     btnMinimize.title = minimized ? "Expand" : "Minimize";
+    if (host.style.left && host.style.top && host.style.left !== "auto") {
+      const rect = host.getBoundingClientRect();
+      applyFixedCoordinates(rect.left, rect.top);
+    }
   });
 
   btnUploadDoc.addEventListener("click", () => {

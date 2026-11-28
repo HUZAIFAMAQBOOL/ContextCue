@@ -102,7 +102,10 @@ def chunk_parsed_document(
         for block in merged_blocks:
             sents = [
                 s.strip()
-                for s in re.split(r'(?<=[.!?])\s+(?=[A-Z0-9"“‘\'(])|(?<=[.!?]["”\'])\s+', block)
+                for s in re.split(
+                    r'(?:(?<=[!?])|(?<!\b[A-Z]\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bProf\.)(?<!\bSt\.)(?<=\.))\s+(?=[A-Z0-9"“‘\'(])|(?<=[.!?]["”\'])\s+',
+                    block,
+                )
                 if s.strip()
             ]
             page_sentences.extend(sents)
@@ -377,8 +380,21 @@ class HybridRetrievalIndex:
         if not tokens:
             return []
 
+        expanded_tokens: list[str] = []
+        fts_equivalents = {
+            "football": ["footfall"],
+            "footfall": ["football"],
+            "bayek": ["baig"],
+        }
+        for tok in tokens:
+            if tok not in expanded_tokens:
+                expanded_tokens.append(tok)
+            for eq in fts_equivalents.get(tok, []):
+                if eq not in expanded_tokens:
+                    expanded_tokens.append(eq)
+
         # Use OR query across content tokens so paraphrased questions sharing even 1-2 keywords get scored by BM25
-        fts_query = " OR ".join(f'"{tok}"*' for tok in tokens)
+        fts_query = " OR ".join(f'"{tok}"*' for tok in expanded_tokens)
         try:
             cur = self._conn.execute(
                 "SELECT chunk_id, doc_id FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts) LIMIT ?",

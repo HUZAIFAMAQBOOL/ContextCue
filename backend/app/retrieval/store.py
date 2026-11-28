@@ -325,16 +325,16 @@ class DocumentStore:
                 seen.add(stem.lower())
                 terms.append(stem)
 
-            for page in rec.parsed_doc.pages[:3]:
-                # Extract capitalized phrases / proper nouns (e.g. "Persian Empire", "Roman Empire", "Sara Ahmed")
-                for match in re.findall(r"\b[A-Z][a-zA-Z]{2,}(?:\s+[A-Z][a-zA-Z]{2,}){0,2}\b", page.text):
+            for page in rec.parsed_doc.pages[:10]:
+                # Extract capitalized phrases / proper nouns (e.g. "Persian Empire", "Roman Empire", "Sara Ahmed", "M. Abdullah Baig")
+                for match in re.findall(r"\b(?:[A-Z]\.\s+)?[A-Z][a-zA-Z]{2,}(?:\s+[A-Z][a-zA-Z]{2,}){0,2}\b", page.text):
                     low = match.lower()
                     if low not in seen and low not in {"the", "this", "that", "page", "section"}:
                         seen.add(low)
                         terms.append(match)
-                        if len(terms) >= 25:
+                        if len(terms) >= 40:
                             break
-                if len(terms) >= 25:
+                if len(terms) >= 40:
                     break
 
         if not terms:

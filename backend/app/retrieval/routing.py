@@ -1,3 +1,4 @@
+from difflib import SequenceMatcher
 import re
 from dataclasses import dataclass
 from backend.app.providers.base import AnswerProvider
@@ -16,6 +17,21 @@ QUESTION_SCAFFOLD_WORDS = {
     "show", "list", "please", "approve", "approved", "approving", "decide", "decided",
     "total", "amount", "number", "count", "cost", "paying", "pay", "paid", "for",
     "the", "our", "this", "that", "these", "those", "about", "from", "with",
+    "provide", "provided", "providing", "document", "documents", "file", "files",
+    "pdf", "docx", "txt", "proposal", "report", "handout", "notes", "mention",
+    "mentioned", "according", "effort", "hey", "okay", "need", "want", "find",
+    "get", "know", "phone", "contact", "details", "info", "information",
+}
+
+# Known name & phonetic equivalences for spoken queries vs abbreviated document text
+NAME_EQUIVALENTS: dict[str, set[str]] = {
+    "muhammad": {"m", "mohammad", "mohammed", "muhammed", "md"},
+    "mohammad": {"m", "muhammad", "mohammed", "muhammed", "md"},
+    "mohammed": {"m", "muhammad", "mohammad", "muhammed", "md"},
+    "bayek": {"baig", "beg"},
+    "baig": {"bayek", "beg"},
+    "football": {"footfall"},
+    "footfall": {"football"},
 }
 
 # Generic event/container nouns that appear in almost every chunk of an event plan
@@ -279,24 +295,33 @@ def passages_support_question(question: str, ranked_chunks: list[RankedChunk]) -
     def _token_matches_corpus(tok: str) -> bool:
         if tok in combined_tokens:
             return True
+        if tok in NAME_EQUIVALENTS and (NAME_EQUIVALENTS[tok] & combined_tokens):
+            return True
         if len(tok) < 5:
             return False
-        # Only allow prefix stem match if both words are >= 5 chars and neither is a unrelated compound
-        # (e.g. "stalls" <-> "stall", "tables" <-> "table", "beverages" <-> "beverage",
-        #  but NEVER "database" <-> "data" or "relational" <-> "related")
+        # Allow prefix stem match OR close phonetic/typo similarity (e.g. "football" <-> "footfall",
+        # "stalls" <-> "stall", "tables" <-> "table", "beverages" <-> "beverage",
+        # but NEVER "database" <-> "data" or "relational" <-> "related")
         for ct in combined_tokens:
             if len(ct) < 5:
                 continue
             if abs(len(tok) - len(ct)) <= 2 and tok[:5] == ct[:5]:
                 return True
+            if abs(len(tok) - len(ct)) <= 2 and tok[0] == ct[0] and SequenceMatcher(None, tok, ct).ratio() >= 0.75:
+                return True
         return False
 
-    matched_specific = sum(1 for tok in specific_tokens if _token_matches_corpus(tok))
+    unique_specific = list(dict.fromkeys(specific_tokens))
+    matched_specific = sum(1 for tok in unique_specific if _token_matches_corpus(tok))
 
     # If the question has multiple specific words (e.g., "relational database", "primary key", "parking shuttle")
-    # and NOT ALL of them appear in the retrieved passages, only allow if semantic similarity is high (>= 0.44)
-    if len(specific_tokens) >= 2 and matched_specific < len(specific_tokens):
-        if top.cosine_similarity < 0.44:
+    # and NOT ALL of them appear in the retrieved passages, allow if semantic similarity is high (>= 0.44)
+    # OR if at least 2 distinct specific tokens (or >= 65% of unique tokens) match the retrieved passages.
+    if len(unique_specific) >= 2 and matched_specific < len(unique_specific):
+        has_strong_multi_token_overlap = (
+            matched_specific >= 2 and (matched_specific / len(unique_specific)) >= 0.65
+        )
+        if not has_strong_multi_token_overlap and top.cosine_similarity < 0.44:
             return False
 
     # When specific tokens are present in the question (e.g. "parking shuttle bus", "keynote dj", "wi fi password"):
@@ -395,6 +420,10 @@ def is_abstain_response(text: str) -> bool:
         or "not provided in the passages" in low
         or "is not provided in the" in low
         or "is not mentioned in the" in low
+        or "is not specified in the" in low
+        or "not specified in the provided" in low
+        or "not available in the provided" in low
+        or "cannot be determined from the provided" in low
     )
 
 

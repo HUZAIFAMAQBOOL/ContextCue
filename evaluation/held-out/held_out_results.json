@@ -1,0 +1,1191 @@
+{
+  "dataset_name": "held_out_set_v1",
+  "evaluated_at": "2026-11-28",
+  "model_name": "qwen2.5:1.5b",
+  "provider_mode": "local",
+  "total_items": 50,
+  "total_passed": 48,
+  "total_elapsed_seconds": 149.65,
+  "question_detection": {
+    "tp": 40,
+    "tn": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0
+  },
+  "category_breakdown": {
+    "document_fact": {
+      "total": 10,
+      "correct_fact": 10,
+      "correct_source": 10,
+      "fast_path": 0
+    },
+    "paraphrased_document": {
+      "total": 10,
+      "correct_fact": 10,
+      "correct_source": 10,
+      "fast_path": 0
+    },
+    "general_knowledge": {
+      "total": 10,
+      "correct_mode": 10
+    },
+    "missing_fact": {
+      "total": 6,
+      "correct_abstain": 4
+    },
+    "ambiguous_followup": {
+      "total": 4,
+      "correct_clarification": 4
+    },
+    "non_question": {
+      "total": 10,
+      "correct_ignore": 10
+    }
+  },
+  "latency_stats_ms": {
+    "retrieval_all": {
+      "count": 40,
+      "min_ms": 0,
+      "median_ms": 10,
+      "p95_ms": 16,
+      "max_ms": 19
+    },
+    "generation_all_questions": {
+      "count": 40,
+      "min_ms": 0,
+      "median_ms": 3984,
+      "p95_ms": 6125,
+      "max_ms": 8402
+    },
+    "generation_source_excerpt_fast_path": {
+      "count": 1,
+      "min_ms": 7,
+      "median_ms": 7,
+      "p95_ms": 7,
+      "max_ms": 7
+    },
+    "generation_local_llm_cpu": {
+      "count": 31,
+      "min_ms": 1886,
+      "median_ms": 4340,
+      "p95_ms": 6459,
+      "max_ms": 8402
+    }
+  },
+  "results": [
+    {
+      "id": "ho_01",
+      "category": "document_fact",
+      "text": "What is the exact date of the winter society event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The exact date of the winter society event is 15 December 2026.",
+      "retrieval_ms": 9,
+      "generation_ms": 3816,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        }
+      ],
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 1,
+      "expected_fact_substring": "15 December 2026",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_02",
+      "category": "document_fact",
+      "text": "Where will the winter society event be held?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The winter society event will be held in the Main Campus Courtyard.",
+      "retrieval_ms": 12,
+      "generation_ms": 3549,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        }
+      ],
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 1,
+      "expected_fact_substring": "Main Campus Courtyard",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_03",
+      "category": "document_fact",
+      "text": "What time does setup begin for the winter society event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "Setup begins at 09:00 AM for the winter society event.",
+      "retrieval_ms": 14,
+      "generation_ms": 4235,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        }
+      ],
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 1,
+      "expected_fact_substring": "09:00 AM",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_04",
+      "category": "document_fact",
+      "text": "How many folding tables does each stall receive at the winter event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "Each stall receives two folding tables at the winter event.",
+      "retrieval_ms": 13,
+      "generation_ms": 3797,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        }
+      ],
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 2,
+      "expected_fact_substring": "two folding tables",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_05",
+      "category": "document_fact",
+      "text": "How many power outlets are provided per stall at the winter event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "Each stall receives one power outlet.",
+      "retrieval_ms": 19,
+      "generation_ms": 2888,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        }
+      ],
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 2,
+      "expected_fact_substring": "one power outlet",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_06",
+      "category": "document_fact",
+      "text": "What is the date of the spring coding hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The spring coding hackathon is scheduled for 20 March 2026.",
+      "retrieval_ms": 16,
+      "generation_ms": 5482,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "20 March 2026",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_07",
+      "category": "document_fact",
+      "text": "Where is the spring coding hackathon located?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The spring coding hackathon is located in the Engineering Auditorium (Hall B).",
+      "retrieval_ms": 10,
+      "generation_ms": 4996,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "Engineering Auditorium",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_08",
+      "category": "document_fact",
+      "text": "What is the maximum team size per table at the spring coding hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The maximum team size per table at the spring coding hackathon is 4 students.",
+      "retrieval_ms": 13,
+      "generation_ms": 5090,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "4 students",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_09",
+      "category": "document_fact",
+      "text": "What is the total approved prize pool for the spring coding hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The total approved prize pool for the spring coding hackathon is 900 dollars.",
+      "retrieval_ms": 10,
+      "generation_ms": 5843,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "900 dollars",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_10",
+      "category": "document_fact",
+      "text": "Who is the lead faculty advisor for the spring coding hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The lead faculty advisor for the spring coding hackathon is Dr. Kamran Tariq.",
+      "retrieval_ms": 16,
+      "generation_ms": 4972,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "Dr. Kamran Tariq",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_11",
+      "category": "paraphrased_document",
+      "text": "Tell me the number of booths or stalls sanctioned for our December winter gathering.",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "imperative_request_starter",
+      "mode": "document_answer",
+      "answer_text": "The committee approved 12 stalls for the winter society event.",
+      "retrieval_ms": 12,
+      "generation_ms": 2090,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        }
+      ],
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 2,
+      "expected_fact_substring": "12 stalls",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_12",
+      "category": "paraphrased_document",
+      "text": "How much money did we set aside for warm drinks at the winter society event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The committee approved a total of 450 dollars for hot beverages as the catering budget for the winter society event.",
+      "retrieval_ms": 19,
+      "generation_ms": 4092,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        }
+      ],
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 2,
+      "expected_fact_substring": "450 dollars",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_13",
+      "category": "paraphrased_document",
+      "text": "Who is in charge of safety for the courtyard winter event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The safety coordinator for the courtyard winter event is Sara Ahmed.",
+      "retrieval_ms": 8,
+      "generation_ms": 3903,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        }
+      ],
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 1,
+      "expected_fact_substring": "Sara Ahmed",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_14",
+      "category": "paraphrased_document",
+      "text": "When is the deadline to sign up for the spring hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The deadline to sign up for the spring hackathon is 10 March 2026 at 5:00 PM.",
+      "retrieval_ms": 11,
+      "generation_ms": 6088,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "10 March 2026",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_15",
+      "category": "paraphrased_document",
+      "text": "How much does the first-place winner get in the spring coding competition?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The first-place winner in the spring coding competition receives 500 dollars.",
+      "retrieval_ms": 12,
+      "generation_ms": 2545,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "500 dollars",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_16",
+      "category": "paraphrased_document",
+      "text": "How much is allocated for pizza and coffee during the spring hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The budget for pizza and coffee during the spring hackathon is 350 dollars.",
+      "retrieval_ms": 12,
+      "generation_ms": 5342,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "350 dollars",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_17",
+      "category": "paraphrased_document",
+      "text": "At what hour can guests enter the winter society event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "explicit_question_mark",
+      "mode": "document_answer",
+      "answer_text": "Guests can enter the winter society event at 11:00 AM.",
+      "retrieval_ms": 9,
+      "generation_ms": 3385,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        }
+      ],
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 1,
+      "expected_fact_substring": "11:00 AM",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_18",
+      "category": "paraphrased_document",
+      "text": "How many student tables were cleared for the March hackathon in Hall B?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The organizing committee approved 18 team tables for the spring coding hackathon in Hall B.",
+      "retrieval_ms": 13,
+      "generation_ms": 3281,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 2
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "18 team tables",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_19",
+      "category": "paraphrased_document",
+      "text": "What is the reward for second place at the spring hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The reward for second place at the spring hackathon is 250 dollars.",
+      "retrieval_ms": 16,
+      "generation_ms": 4409,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "250 dollars",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_20",
+      "category": "paraphrased_document",
+      "text": "What is the third-place prize amount for the spring hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The third-place prize amount for the spring hackathon is 150 dollars.",
+      "retrieval_ms": 10,
+      "generation_ms": 3895,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "150 dollars",
+      "fact_correct": true,
+      "source_correct": true,
+      "passed": true
+    },
+    {
+      "id": "ho_21",
+      "category": "general_knowledge",
+      "text": "What is an operating system kernel?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "general",
+      "answer_text": "An operating system kernel is the core component of an operating system that provides the foundation for all system functionality. It acts as the interface between hardware and software, managing system resources and providing services to applications. The kernel is responsible for processes, memory management, device drivers, and system calls, enabling the execution of programs and the operation of the computer.",
+      "retrieval_ms": 0,
+      "generation_ms": 4701,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_22",
+      "category": "general_knowledge",
+      "text": "What is the time complexity of binary search on a sorted array?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "general",
+      "answer_text": "The time complexity of binary search on a sorted array is O(log n), where n is the number of elements in the array. This is because binary search repeatedly divides the search interval in half, reducing the search space by half each time, until the target element is found or the search space is exhausted.",
+      "retrieval_ms": 0,
+      "generation_ms": 4066,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_23",
+      "category": "general_knowledge",
+      "text": "Explain what JSON is used for in web APIs.",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "imperative_request_starter",
+      "mode": "general",
+      "answer_text": "JSON, or JavaScript Object Notation, is a lightweight data interchange format that is widely used in web APIs. It is particularly useful for transmitting data between a server and a client because it is easy to read and write, compact, and language-independent. JSON is used to represent simple data structures such as arrays, objects, and strings, making it ideal for passing data between a server and a client. In web APIs, JSON is often used to exchange data between a server and a client, allowing for efficient and straightforward communication. For example, a web API might use JSON to return a list of products from a database, or to receive a user's input and process it.",
+      "retrieval_ms": 0,
+      "generation_ms": 8402,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_24",
+      "category": "general_knowledge",
+      "text": "What is the difference between RAM and persistent disk storage?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "general",
+      "answer_text": "RAM (Random Access Memory) is volatile storage that holds data temporarily while the computer is running, allowing for quick access to frequently used programs and applications. Persistent disk storage, on the other hand, retains data even when the computer is turned off, making it suitable for storing large amounts of data that need to be accessed quickly and frequently, such as databases and operating systems.",
+      "retrieval_ms": 0,
+      "generation_ms": 4730,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_25",
+      "category": "general_knowledge",
+      "text": "What does DNS do on the internet?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "general",
+      "answer_text": "DNS, or Domain Name System, translates human-readable domain names like www.example.com into the numerical IP addresses that computers use to communicate on the internet. This makes it easier for people to remember and type website addresses. DNS servers store this mapping information and provide it to users when they request it.",
+      "retrieval_ms": 0,
+      "generation_ms": 3867,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_26",
+      "category": "general_knowledge",
+      "text": "What is version control in software engineering?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "general",
+      "answer_text": "Version control is a system in software engineering that allows multiple developers to work on the same project simultaneously without overwriting each other's changes. It tracks changes to files and manages versions of those files, allowing developers to revert to previous versions if necessary and collaborate effectively. Common tools for version control include Git, SVN, and Mercurial.",
+      "retrieval_ms": 9,
+      "generation_ms": 4393,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_27",
+      "category": "general_knowledge",
+      "text": "Explain what an API endpoint is in one sentence.",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "imperative_request_starter",
+      "mode": "general",
+      "answer_text": "An API endpoint is a specific URL that a client application can use to interact with a particular service or resource provided by an API.",
+      "retrieval_ms": 14,
+      "generation_ms": 1886,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_28",
+      "category": "general_knowledge",
+      "text": "What is overfitting in machine learning?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "general",
+      "answer_text": "Overfitting in machine learning occurs when a model performs exceptionally well on the training data but poorly on unseen data. This happens when the model is too complex, capturing noise in the training data rather than the underlying pattern. Key characteristics include high variance in the training error and low bias in the test error. To mitigate overfitting, techniques such as regularization, simpler models, or data augmentation are commonly used.",
+      "retrieval_ms": 0,
+      "generation_ms": 5397,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_29",
+      "category": "general_knowledge",
+      "text": "What is the purpose of a foreign key in a relational database?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "general",
+      "answer_text": "A foreign key in a relational database serves to establish a relationship between two tables, ensuring data integrity and consistency. It acts as a link between the primary key of one table and the primary key of another table, allowing data to be linked across different tables. This relationship is crucial for maintaining referential integrity, preventing data inconsistencies, and facilitating data retrieval and updates across related tables. For example, in a customer order system, a foreign key might link the customer table to the order table, ensuring that each order is associated with the correct customer.",
+      "retrieval_ms": 0,
+      "generation_ms": 6831,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_30",
+      "category": "general_knowledge",
+      "text": "What does HTTPS add on top of HTTP?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "general",
+      "answer_text": "HTTPS adds an encryption layer on top of HTTP, ensuring that the data transmitted between a user's browser and a website is secure. This is achieved through the use of SSL/TLS protocols, which encrypt the data, making it unreadable to unauthorized parties. This adds an extra layer of security to the connection, protecting sensitive information such as passwords, credit card numbers, and personal data from being intercepted or tampered with during transmission.",
+      "retrieval_ms": 0,
+      "generation_ms": 5345,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_31",
+      "category": "missing_fact",
+      "text": "How many security guards did we hire for the winter society event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "abstain",
+      "answer_text": "The provided material does not establish the answer.",
+      "retrieval_ms": 9,
+      "generation_ms": 2947,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_32",
+      "category": "missing_fact",
+      "text": "What is the ticket price for visitors attending the winter society event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "abstain",
+      "answer_text": "The provided material does not establish the answer.",
+      "retrieval_ms": 13,
+      "generation_ms": 2853,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_33",
+      "category": "missing_fact",
+      "text": "Who is catering the pizza for the spring coding hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "document_answer",
+      "answer_text": "The pizza for the spring coding hackathon is being catered by the refreshment budget of 350 dollars.",
+      "retrieval_ms": 11,
+      "generation_ms": 4340,
+      "sources": [
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        },
+        {
+          "filename": "spring_hackathon_plan.txt",
+          "page": 1
+        }
+      ],
+      "passed": false
+    },
+    {
+      "id": "ho_34",
+      "category": "missing_fact",
+      "text": "Did we book a backup indoor room if it rains during the winter society event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "auxiliary_question_starter",
+      "mode": "abstain",
+      "answer_text": "The provided material does not establish the answer.",
+      "retrieval_ms": 10,
+      "generation_ms": 0,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_35",
+      "category": "missing_fact",
+      "text": "What is the phone number of safety coordinator Sara Ahmed?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "source_excerpt",
+      "answer_text": "Safety coordinator: Sara Ahmed.",
+      "retrieval_ms": 7,
+      "generation_ms": 7,
+      "sources": [
+        {
+          "filename": "winter_event_plan.pdf",
+          "page": 1
+        }
+      ],
+      "passed": false
+    },
+    {
+      "id": "ho_36",
+      "category": "missing_fact",
+      "text": "How many judges are evaluating the spring coding hackathon?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "abstain",
+      "answer_text": "The provided material does not establish the answer.",
+      "retrieval_ms": 9,
+      "generation_ms": 4949,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_37",
+      "category": "ambiguous_followup",
+      "text": "What is the refreshment budget for the event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "clarification",
+      "answer_text": "Which event do you mean? Please specify winter event plan (winter_event_plan.pdf) or spring hackathon plan (spring_hackathon_plan.txt).",
+      "retrieval_ms": 0,
+      "generation_ms": 0,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_38",
+      "category": "ambiguous_followup",
+      "text": "Where is the event located?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "clarification",
+      "answer_text": "Which event do you mean? Please specify winter event plan (winter_event_plan.pdf) or spring hackathon plan (spring_hackathon_plan.txt).",
+      "retrieval_ms": 0,
+      "generation_ms": 0,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_39",
+      "category": "ambiguous_followup",
+      "text": "How many tables or stalls did we approve for the event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "clarification",
+      "answer_text": "Which event do you mean? Please specify winter event plan (winter_event_plan.pdf) or spring hackathon plan (spring_hackathon_plan.txt).",
+      "retrieval_ms": 0,
+      "generation_ms": 0,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_40",
+      "category": "ambiguous_followup",
+      "text": "Who is the main coordinator or advisor for the event?",
+      "expected_is_question": true,
+      "detected_is_question": true,
+      "detector_reason": "wh_question_starter",
+      "mode": "clarification",
+      "answer_text": "Which event do you mean? Please specify winter event plan (winter_event_plan.pdf) or spring hackathon plan (spring_hackathon_plan.txt).",
+      "retrieval_ms": 0,
+      "generation_ms": 0,
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "ho_41",
+      "category": "non_question",
+      "text": "The committee approved 12 stalls for the winter society event.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "declarative_statement",
+      "passed": true
+    },
+    {
+      "id": "ho_42",
+      "category": "non_question",
+      "text": "Dr. Kamran Tariq will open the hackathon ceremony at nine.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "declarative_statement",
+      "passed": true
+    },
+    {
+      "id": "ho_43",
+      "category": "non_question",
+      "text": "Each stall gets two folding tables and one power outlet.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "declarative_statement",
+      "passed": true
+    },
+    {
+      "id": "ho_44",
+      "category": "non_question",
+      "text": "Sara, please share your screen when you are ready.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "declarative_statement",
+      "passed": true
+    },
+    {
+      "id": "ho_45",
+      "category": "non_question",
+      "text": "We have 18 team tables in the Engineering Auditorium.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "declarative_statement",
+      "passed": true
+    },
+    {
+      "id": "ho_46",
+      "category": "non_question",
+      "text": "Good afternoon everyone, welcome to the planning call.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "social_greeting_or_thanks",
+      "passed": true
+    },
+    {
+      "id": "ho_47",
+      "category": "non_question",
+      "text": "That sounds like a great plan for December.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "declarative_statement",
+      "passed": true
+    },
+    {
+      "id": "ho_48",
+      "category": "non_question",
+      "text": "I uploaded the PDF notes before the meeting started.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "declarative_statement",
+      "passed": true
+    },
+    {
+      "id": "ho_49",
+      "category": "non_question",
+      "text": "Kamran and Sara already reviewed the budget numbers.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "declarative_statement",
+      "passed": true
+    },
+    {
+      "id": "ho_50",
+      "category": "non_question",
+      "text": "Thank you all for joining today, see you tomorrow.",
+      "expected_is_question": false,
+      "detected_is_question": false,
+      "detector_reason": "social_greeting_or_thanks",
+      "passed": true
+    }
+  ]
+}

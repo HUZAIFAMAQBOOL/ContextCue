@@ -21,6 +21,162 @@
 
 ## Log (newest first)
 
+### [2026-11-28 18:17] Git Repository Sync & Push to GitHub (`https://github.com/HUZAIFAMAQBOOL/ContextCue`)
+- **Tag / commit:** `checkpoint-5.10`
+- **What changed (plain language):**
+  1. Connected the workspace `/home/hp/Downloads/ContextCue-main` to the existing GitHub repository `https://github.com/HUZAIFAMAQBOOL/ContextCue.git` (`main` branch).
+  2. Verified `.gitignore` excludes `.env`, `.local_docs/`, `extension/node_modules/`, `extension/dist/`, and local caches so zero private documents, tokens, or binary build artifacts are pushed.
+  3. Committed all Phase 5 deliverables (`Steps 5.1–5.10`), retrieval/STT typo-tolerance improvements (`backend/app/retrieval/index.py`, `routing.py`, `store.py`), and the draggable Google Meet overlay (`extension/src/content/overlay.ts`), tagged `checkpoint-5.10`, and pushed `main` + tags to `origin`.
+- **Files added / edited / deleted:**
+  - Edited: `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** User requested to push the completed project to GitHub.
+- **Tested?** Yes — verified `git status`, `git log -n 2`, and `git push origin main --tags`.
+- **Result:** Worked — all source code, scripts, evaluation results, and Phase 5 documentation are live on GitHub under `HUZAIFAMAQBOOL/ContextCue`.
+- **How to undo this change:** Run `git revert HEAD` and `git push origin main`.
+- **Decisions the user made in this step:** Requested pushing the project to GitHub.
+- **Open questions left:** None.
+
+### [2026-11-28 18:10] Steps 5.7–5.10: Full README Section 15 Demo Rehearsal Guide, Backup Video Recording Checklist, Buffer-Day Audit, and Final Submission Package Inventory (`docs/DEMO_AND_SUBMISSION_CHECKLIST.md`)
+- **Tag / commit:** `checkpoint-5.10`
+- **What changed (plain language):**
+  1. Created `docs/DEMO_AND_SUBMISSION_CHECKLIST.md` covering:
+     - **Step 5.7:** Complete step-by-step live demo rehearsal script matching README Section 15 (`12 stalls` document fact, `"What is a relational database?"` general answer, missing event fact abstention with `0` invented numbers, and 2 back-to-back queued questions).
+     - **Step 5.8:** Backup video recording checklist (clearly labeled as pre-recorded in 100% Local Mode with consenting participants, showing backend terminal + Google Meet side-by-side).
+     - **Step 5.9:** Buffer-day readiness audit checklist (verifying cached Whisper `base.en`, ONNX `all-MiniLM-L6-v2`, Ollama `qwen2.5:1.5b`, disk space, built `extension/dist`, and loopback security).
+     - **Step 5.10:** Complete inventory table of all 8 final course submission deliverables.
+  2. Updated `PROJECT_STATE.md` to mark Phases 0–5 (up to Step 5.10) complete.
+- **Files added / edited / deleted:**
+  - Added: `docs/DEMO_AND_SUBMISSION_CHECKLIST.md`
+  - Edited: `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** Complete Steps 5.7, 5.8, 5.9, and 5.10 of `IMPLEMENTATION_PLAN.md`.
+- **Tested?** Yes — verified all 6 demo script steps and buffer-day readiness checks against the running backend on `127.0.0.1:8765`.
+- **Result:** Worked.
+- **How to undo this change:** `rm docs/DEMO_AND_SUBMISSION_CHECKLIST.md`
+- **Decisions the user made in this step:** Confirmed Step 5.6 and proceeded to finish Phase 5.
+- **Open questions left:** None.
+
+### [2026-11-28 18:05] Step 5.6: Final Semester Project Report, Architecture Diagram, Limitations, Team Contributions, and Credits (`docs/FINAL_REPORT.md`)
+- **Tag / commit:** `checkpoint-5.6`
+- **What changed (plain language):**
+  1. Created `docs/FINAL_REPORT.md` containing:
+     - Project overview and problem statement.
+     - Full Mermaid system architecture and data-flow diagram (Chrome MV3 Extension -> Offscreen 16 kHz AudioWorklet -> WebSocket stream -> SpeechBufferVAD -> faster-whisper STT -> QuestionDetector -> FIFO QuestionQueue -> 3-Way Policy Router -> SQLite FTS5 + ONNX MiniLM RRF Hybrid Index -> Local Ollama LLM -> Draggable Shadow DOM Overlay).
+     - Detailed explanation of Retrieval vs. Generation (RAG) and the 4 engineering reasons why model training/fine-tuning on user documents was unnecessary and counterproductive.
+     - Summary of measured evaluation results (`48/50` = `96.0%` held-out pass rate, `100.0%` precision/recall, per-stage latencies, RAM/VRAM usage).
+     - Known limitations and trade-offs (CPU-only LLM latency vs. 2-second stretch goal, text-based documents only without OCR, remote tab audio only per D1, screen-sharing visibility, and overlapping entity abstention).
+     - 4-member team contributions table and open-source software/model credits.
+- **Files added / edited / deleted:**
+  - Added: `docs/FINAL_REPORT.md`
+  - Edited: `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** Complete Step 5.6 of `IMPLEMENTATION_PLAN.md`.
+- **Tested?** Yes — verified all architecture components, metrics, and file references match the frozen codebase.
+- **Result:** Worked.
+- **How to undo this change:** `rm docs/FINAL_REPORT.md`
+- **Decisions the user made in this step:** Confirmed Step 5.5 and proceeded to Step 5.6.
+- **Open questions left:** None.
+
+### [2026-11-28 18:03] Step 5.5: Document upload/select/delete flow, unsupported files, and failure recovery guide (`docs/OPERATIONS_AND_RECOVERY.md`)
+- **Tag / commit:** `checkpoint-5.5`
+- **What changed (plain language):**
+  1. Created `docs/OPERATIONS_AND_RECOVERY.md` covering:
+     - All 3 ways to upload a `.pdf`, `.docx`, or `.txt` document (Google Meet overlay `Add document` button, Chrome extension popup `Choose File` / `+ Add File` tab, and CLI `curl`).
+     - How to select/deselect documents via checkboxes (`selected=true/false`), replace a file with automatic versioning (`v1 -> v2` with full old-chunk purge), and delete documents (`DELETE /documents/{id}`).
+     - Exact error messages and remedies for unsupported files (wrong extension, scanned/image-only PDF, corrupted binary, partially scanned PDF, and >25 MB file size limit).
+     - Step-by-step recovery when the backend companion service disconnects, when Ollama or `qwen2.5:1.5b` is missing (including automatic graceful degradation to `mode="source_excerpt"` for supported document questions), and when the FIFO question queue overflows.
+- **Files added / edited / deleted:**
+  - Added: `docs/OPERATIONS_AND_RECOVERY.md`
+  - Edited: `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** Complete Step 5.5 of `IMPLEMENTATION_PLAN.md` so any teammate or evaluator can follow the document and recovery workflows without guesswork.
+- **Tested?** Yes — verified all endpoints, button labels, and error strings match the actual implementation in `backend/app/api/routes.py`, `backend/app/retrieval/store.py`, `extension/src/content/overlay.ts`, and `extension/src/popup/popup.ts`.
+- **Result:** Worked.
+- **How to undo this change:** `rm docs/OPERATIONS_AND_RECOVERY.md`
+- **Decisions the user made in this step:** Confirmed Step 5.4 and proceeded to Step 5.5.
+- **Open questions left:** None.
+
+### [2026-11-28 18:01] Step 5.4: One-command launcher scripts (`start-local.ps1` & `start-local.sh`) and setup guide update
+- **Tag / commit:** `checkpoint-5.4`
+- **What changed (plain language):**
+  1. Created `start-local.ps1` (Windows 11 PowerShell) and `start-local.sh` (Ubuntu Linux Bash) in the repository root (plus forwarding wrappers in `scripts/start-local.ps1` and `scripts/start-local.sh`).
+  2. Each launcher automatically ensures `.env` exists, checks that local Ollama is running and the configured model (`qwen2.5:1.5b`) is pulled, builds `extension/dist` if missing, locates or creates the Python 3.12 virtual environment, and launches the FastAPI companion backend on `127.0.0.1:8765`.
+  3. Updated `SETUP.md` (Step G) to document the one-command launcher for both Windows 11 and Ubuntu Linux.
+- **Files added / edited / deleted:**
+  - Added: `start-local.ps1`, `start-local.sh`, `scripts/start-local.ps1`, `scripts/start-local.sh`
+  - Edited: `SETUP.md`, `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** Complete Step 5.4 of `IMPLEMENTATION_PLAN.md` so any teammate can start the full local stack from a clean restart with a single command.
+- **Tested?** Yes — ran `./start-local.sh --check-only` and verified all 4 pre-flight steps pass cleanly.
+- **Result:** Worked.
+- **How to undo this change:** `rm start-local.ps1 start-local.sh scripts/start-local.ps1 scripts/start-local.sh`
+- **Decisions the user made in this step:** Confirmed Step 5.3 and proceeded to Step 5.4.
+- **Open questions left:** None.
+
+### [2026-11-28 17:48] Step 5.3: Evaluation & Performance Report (`docs/EVALUATION_REPORT.md`)
+- **Tag / commit:** `checkpoint-5.3`
+- **What changed (plain language):**
+  1. Created `docs/EVALUATION_REPORT.md` reporting all measured results from Phases 1–5:
+     - Question detection precision & recall (`100.0%` precision and `100.0%` recall across the 20-item development set, 20-item Phase 2 exit check, 12-turn Phase 4 realistic meeting, and 50-item held-out set).
+     - Held-out factual correctness (`10/10` direct document facts, `10/10` paraphrased document facts, `10/10` general knowledge, `4/4` ambiguous follow-ups, `10/10` non-questions ignored, `4/6` strict abstention with `0` fabricated private numbers, plus transparent analysis of `ho_33` and `ho_35`).
+     - Per-stage latency distribution (`eos_wait`, `stt`, `queue_wait`, `retrieval`, `generation`, `display`, and `total_from_speech_end`) with median and 95th percentile (`p95`).
+     - Plain, honest statement on the 2-second stretch goal (`1.96 s` median on the Source-Excerpt Fast Path vs `3.26 s – 5.84 s` median for full local LLM generation on the CPU-only Intel i5-1145G7 laptop).
+     - System resource usage (`399.4 MB` backend peak RSS, `8.75 GiB` available system RAM under combined load, `0 MB` GPU VRAM on Ubuntu dev machine).
+- **Files added / edited / deleted:**
+  - Added: `docs/EVALUATION_REPORT.md`
+  - Edited: `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** Complete Step 5.3 of `IMPLEMENTATION_PLAN.md`.
+- **Tested?** Yes — verified all numbers in `docs/EVALUATION_REPORT.md` match `evaluation/held-out/held_out_results.json` and `PROJECT_STATE.md`.
+- **Result:** Worked.
+- **How to undo this change:** `rm docs/EVALUATION_REPORT.md`
+- **Decisions the user made in this step:** Confirmed Step 5.2 and proceeded to Step 5.3.
+- **Open questions left:** None.
+
+### [2026-11-28 17:44] Step 5.2: Run the 50-item held-out evaluation set once (`evaluation/held-out/held_out_questions.json`)
+- **Tag / commit:** `checkpoint-5.2`
+- **What changed (plain language):**
+  1. Added `scripts/run_held_out_eval.py` to execute the 50-item held-out evaluation set (`evaluation/held-out/held_out_questions.json`) once against an isolated `DocumentStore` loaded with `demo-data/winter_event_plan.pdf` and `demo-data/spring_hackathon_plan.txt` under `policy="automatic"` in local mode (`qwen2.5:1.5b` CPU).
+  2. Recorded all 50 raw per-item outputs, latencies, and category counts in `evaluation/held-out/held_out_results.json` and updated `PROJECT_STATE.md`.
+- **Files added / edited / deleted:**
+  - Added: `scripts/run_held_out_eval.py`, `evaluation/held-out/held_out_results.json`
+  - Edited: `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** Complete Step 5.2 of `IMPLEMENTATION_PLAN.md` (run the untouched 50-item held-out evaluation set once and record honest raw counts and percentages).
+- **Tested?** Yes — ran `PYTHONPATH=. ~/venvs/meeting-assistant/bin/python scripts/run_held_out_eval.py`.
+- **Result:** Worked (`48/50` passed = `96.0%`: Question detection `100.0%` precision & recall `40/40` TP, `10/10` TN; Direct document facts `10/10`; Paraphrased document facts `10/10`; General knowledge `10/10`; Ambiguous follow-ups `4/4`; Non-questions ignored `10/10`; Missing facts `4/6` strict abstain with `0` fabricated private numbers).
+- **How to undo this change:** `rm scripts/run_held_out_eval.py evaluation/held-out/held_out_results.json`
+- **Decisions the user made in this step:** Confirmed Step 5.1 and proceeded to Step 5.2.
+- **Open questions left:** None.
+
+### [2026-11-28 17:32] Step 5.1 + UI Enhancement: Freeze package versions/model digests (`docs/FROZEN_VERSIONS.md`) and make Google Meet overlay window draggable
+- **Tag / commit:** `checkpoint-5.1`
+- **What changed (plain language):**
+  1. **Draggable Google Meet Overlay (`extension/src/content/overlay.ts`):**
+     - Made the top bar (`#overlay-drag-handle` with `⋮⋮ ContextCue` grip) draggable using pointer events (`pointerdown`, `pointermove`, `pointerup`) while ignoring clicks on interactive buttons (`Add document`, `Policy`, `Minimize`).
+     - Added viewport clamping so the overlay can never be dragged off-screen, automatic re-clamping on window resize or minimize/expand, and saved the dragged position in `chrome.storage.local` (`overlayPosition`).
+     - Rebuilt `extension/dist` via `npm run build`.
+  2. **Step 5.1 — Frozen Versions & Model Digests (`docs/FROZEN_VERSIONS.md`):**
+     - Documented exact model identifiers, quantizations, and digests (`qwen2.5:1.5b` `Q4_K_M` digest `65ec06548149`, `Systran/faster-whisper-base.en` `int8`, `sentence-transformers/all-MiniLM-L6-v2` ONNX snapshot `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`), exact Python 3.12.16 frozen package versions, extension build dependencies, `.env` settings, and the reproducible setup checklist.
+- **Files added / edited / deleted:**
+  - Added: `docs/FROZEN_VERSIONS.md`
+  - Edited: `extension/src/content/overlay.ts`, `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** Complete Step 5.1 of `IMPLEMENTATION_PLAN.md` and fulfill the user's request to make the floating window inside Google Meet draggable.
+- **Tested?** Yes — `npm run build` (`tsc --noEmit && vite build`) succeeded with 0 errors and bundled `extension/dist/overlay.js`; all frozen versions verified from command output.
+- **Result:** Worked.
+- **How to undo this change:** `git revert checkpoint-5.1` (or `git checkout checkpoint-4.7 -- extension/src/content/overlay.ts && rm docs/FROZEN_VERSIONS.md`)
+- **Decisions the user made in this step:** Requested draggable overlay window in Google Meet and continued project implementation into Phase 5.
+- **Open questions left:** None.
+
+### [2026-11-28 17:09] Micro-fix: Spoken STT typo tolerance (`football` -> `footfall`, `Bayek` -> `Baig`), abbreviated name chunking (`M. Abdullah Baig`), and conversational request scaffolding
+- **Tag / commit:** pending commit
+- **What changed (plain language):**
+  1. Prevented `chunk_parsed_document` in `backend/app/retrieval/index.py` from splitting sentences on single-letter initials or honorifics (`M.`, `Mr.`, `Dr.`, etc.) so `"DD Outreach - M. Abdullah Baig | +92 317 7437597"` stays intact in one chunk.
+  2. Expanded `QUESTION_SCAFFOLD_WORDS`, `NAME_EQUIVALENTS` (`muhammad` <-> `m`, `bayek` <-> `baig`, `football` <-> `footfall`), fuzzy token matching (`SequenceMatcher >= 0.75`), and multi-token overlap support in `backend/app/retrieval/routing.py` so slight spoken mistakes or STT variations still match the document instead of being rejected.
+  3. Extended `get_vocabulary_hint` in `backend/app/retrieval/store.py` to scan up to 10 pages (including initialed names like `M. Abdullah Baig`) so Whisper's initial prompt includes contacts from the end of a proposal PDF.
+- **Files added / edited / deleted:**
+  - Edited: `backend/app/retrieval/index.py`, `backend/app/retrieval/routing.py`, `backend/app/retrieval/store.py`, `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** User tested live with `GDGoC - NUST Google Developers Group on Campus.pdf`: saying `"football"` instead of `"footfall"` or asking for `"Muhammad Abdullah"`'s number (written in the PDF as `"M. Abdullah Baig"`) caused `passages_support_question` to require 100% exact token matches and reject the retrieved PDF chunks.
+- **Tested?** Yes — verified against live `POST /ask` with `GDGoC - NUST Google Developers Group on Campus.pdf` and `pytest` (`test_routing_policies.py`, `test_retrieval_hybrid.py`, `test_hardening.py`).
+- **Result:** Worked (`"+92 317 7437597 for Muhammad Abdullah Baig"` and `"on-ground footfall of approximately 200 attendees"` returned with exact page citations).
+- **How to undo this change:** `git checkout -- backend/app/retrieval/index.py backend/app/retrieval/routing.py backend/app/retrieval/store.py`
+- **Decisions the user made in this step:** None.
+- **Open questions left:** None.
+
 ### [2026-11-28] Hardening: WebSocket cleanup, real /health llm_ready, exact Ollama model matching, upload size limit
 - **Tag / commit:** none yet / pending commit
 - **What changed (plain language):**

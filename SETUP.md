@@ -145,8 +145,20 @@ Confirm everything passes on your machine:
 
 ---
 
-### Step G — Start the Local Backend Companion Service
+### Step G — Start the Local Backend Companion Service (One-Command Launcher or Manual)
 
+You can use the **Phase 5 one-command launcher script** from the repository root (which automatically checks `.env`, verifies Ollama + `qwen2.5:1.5b`, builds `extension/dist` if missing, activates your Python 3.12 virtual environment, and starts the FastAPI backend on `127.0.0.1:8765`):
+
+- **Windows 11 (PowerShell — One-Command Launcher):**
+  ```powershell
+  .\start-local.ps1
+  ```
+- **Ubuntu Linux (Bash — One-Command Launcher):**
+  ```bash
+  ./start-local.sh
+  ```
+
+*(Or start `uvicorn` manually if you prefer:)*
 - **Windows 11 (PowerShell):**
   ```powershell
   $env:PYTHONPATH="."; python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8765
