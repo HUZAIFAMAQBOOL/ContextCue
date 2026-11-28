@@ -2,8 +2,8 @@
 
 > **AI: update this file after EVERY change.** Keep it short, factual, and current. Only write what is true and tested. Mark anything untested as "NOT TESTED". If you do not know a value, write "UNKNOWN: ask user". Never guess.
 
-**Last updated:** 28 November 2026 (Phase 5 — Steps 5.1 through 5.10 completed and pushed to `https://github.com/HUZAIFAMAQBOOL/ContextCue` on `main` with tag `checkpoint-5.10`: frozen versions in `docs/FROZEN_VERSIONS.md`, 50-item held-out evaluation `48/50` = `96.0%` in `evaluation/held-out/held_out_results.json`, evaluation report in `docs/EVALUATION_REPORT.md`, one-command launchers `start-local.ps1` & `start-local.sh`, operations & recovery guide in `docs/OPERATIONS_AND_RECOVERY.md`, final report & Mermaid architecture diagram in `docs/FINAL_REPORT.md`, and README Section 15 demo rehearsal, backup video guide, buffer-day audit & submission inventory in `docs/DEMO_AND_SUBMISSION_CHECKLIST.md`)
-**Last updated by:** Antigravity (Phase 5 Complete & Pushed to GitHub — Steps 5.1–5.10 All Deliverables Ready)
+**Last updated:** 28 November 2026 (CPU Latency Optimization Pass + Phase 5 Complete: tuned VAD `end_silence_ms=600ms`, Whisper `beam_size=1, best_of=1, cpu_threads=4`, Ollama `num_predict=90, num_thread=6` with 30s readiness cache, expanded `select_source_excerpt_fast_path` up to 220 chars + `NAME_EQUIVALENTS`, and concise 2-chunk grounded prompts; all 13 VAD/STT/Ollama/routing tests pass)
+**Last updated by:** Antigravity (CPU Latency Optimization Pass — Pushed to GitHub)
 
 ## Current position
 

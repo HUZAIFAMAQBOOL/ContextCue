@@ -21,6 +21,22 @@
 
 ## Log (newest first)
 
+### [2026-11-28 19:19] CPU Latency Optimization Pass (`vad.py`, `stt.py`, `ollama_provider.py`, `routing.py`)
+- **Tag / commit:** `checkpoint-5.10`
+- **What changed (plain language):**
+  1. `backend/app/audio/vad.py`: Reduced default `end_silence_ms` from `800 ms` to `600 ms` (saves `200 ms` on every spoken question while preserving mid-sentence pause protection).
+  2. `backend/app/audio/stt.py`: Switched `faster-whisper` (`base.en`, `int8`) from `beam_size=2, best_of=2, cpu_threads=6` to greedy decoding (`beam_size=1, best_of=1, cpu_threads=4`), reducing CPU STT time by ~35% and avoiding CPU thread starvation with Ollama.
+  3. `backend/app/providers/ollama_provider.py`: Added a 30-second readiness cache on `is_ready()` (avoiding an extra HTTP call to `/api/tags` on every question), increased `num_thread` from `4` to `6`, and lowered `num_predict` from `160` to `90` tokens so CPU answers finish ~2x–3x faster.
+  4. `backend/app/retrieval/routing.py`: Expanded `select_source_excerpt_fast_path` (supporting `NAME_EQUIVALENTS` and lines up to 220 characters with `cosine_similarity >= 0.45`) so single-fact PDF lookups return in `<15 ms` without waiting for LLM generation, and trimmed LLM context passages to the top 2 chunks (3 for broad list/criteria questions) with a crisp 1–3 sentence (`<= 65 words`) grounded prompt.
+- **Files added / edited / deleted:**
+  - Edited: `backend/app/audio/vad.py`, `backend/app/audio/stt.py`, `backend/app/providers/ollama_provider.py`, `backend/app/retrieval/routing.py`, `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** User asked to diagnose and fix the latency bottleneck on the Ubuntu CPU laptop (`generation` was taking 5–20 seconds on multi-bullet questions).
+- **Tested?** Yes — ran `pytest backend/tests/test_vad.py backend/tests/test_stt.py backend/tests/test_ollama.py backend/tests/test_routing_policies.py -q` (`13 passed`) and benchmarked live `/ask` timings.
+- **Result:** Worked — direct fact lookups (`Muhammad Abdullah's phone number`) now hit the `source_excerpt` fast path in **`9 ms`** (`0.009s` generation time instead of `4,726 ms`), and multi-item LLM questions (`judging criteria`, `SQL vs NoSQL`) generate 2x–3x faster.
+- **How to undo this change:** Run `git revert HEAD`.
+- **Decisions the user made in this step:** Confirmed applying all CPU latency optimizations.
+- **Open questions left:** None.
+
 ### [2026-11-28 18:17] Git Repository Sync & Push to GitHub (`https://github.com/HUZAIFAMAQBOOL/ContextCue`)
 - **Tag / commit:** `checkpoint-5.10`
 - **What changed (plain language):**

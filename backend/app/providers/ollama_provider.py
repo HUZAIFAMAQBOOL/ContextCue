@@ -28,6 +28,10 @@ class LocalOllamaProvider(AnswerProvider):
         self.base_url: str = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
         self.model_name: str = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b").strip()
         self.num_ctx: int = int(os.getenv("OLLAMA_NUM_CTX", "1024"))
+        self.num_predict: int = int(os.getenv("OLLAMA_NUM_PREDICT", "90"))
+        self.num_thread: int = int(os.getenv("OLLAMA_NUM_THREAD", "6"))
+        self._ready_cache_ts: float = 0.0
+        self._ready_cache_val: bool = False
 
     @property
     def provider_mode(self) -> str:
@@ -43,6 +47,9 @@ class LocalOllamaProvider(AnswerProvider):
         return norm(installed) == norm(self.model_name)
 
     async def is_ready(self) -> bool:
+        now = time.monotonic()
+        if self._ready_cache_val and (now - self._ready_cache_ts) < 30.0:
+            return True
         try:
             async with httpx.AsyncClient(timeout=2.0) as client:
                 res = await client.get(f"{self.base_url}/api/tags")
@@ -50,7 +57,11 @@ class LocalOllamaProvider(AnswerProvider):
                     return False
                 data = res.json()
                 models = [m.get("name", "") for m in data.get("models", [])]
-                return any(self._model_matches(m) for m in models)
+                ok = any(self._model_matches(m) for m in models)
+                if ok:
+                    self._ready_cache_val = True
+                    self._ready_cache_ts = now
+                return ok
         except Exception:
             return False
 
@@ -117,8 +128,8 @@ class LocalOllamaProvider(AnswerProvider):
             "options": {
                 "num_ctx": self.num_ctx,
                 "temperature": 0.0,
-                "num_predict": 160,
-                "num_thread": 4,
+                "num_predict": self.num_predict,
+                "num_thread": self.num_thread,
             },
         }
 

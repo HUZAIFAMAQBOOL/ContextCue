@@ -46,7 +46,7 @@ class LocalWhisperSTT:
             self.model_name,
             device=self.device,
             compute_type=self.compute_type,
-            cpu_threads=6,
+            cpu_threads=4,
         )
         self.load_time_ms = int((time.perf_counter() - t0) * 1000)
 
@@ -94,8 +94,8 @@ class LocalWhisperSTT:
         segments, _info = self._model.transcribe(
             audio_f32,
             language="en",
-            beam_size=2,
-            best_of=2,
+            beam_size=1,
+            best_of=1,
             temperature=0.0,
             condition_on_previous_text=False,
             initial_prompt=prompt,

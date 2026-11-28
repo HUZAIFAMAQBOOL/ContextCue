@@ -70,7 +70,7 @@ class SpeechBufferVAD:
     sample_rate: int = 16000
     rms_threshold: float = 95.0
     continuation_rms_threshold: float = 55.0
-    end_silence_ms: int = 800
+    end_silence_ms: int = 600
     min_speech_ms: int = 400
     max_utterance_s: float = 12.0
 
