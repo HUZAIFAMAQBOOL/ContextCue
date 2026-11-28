@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node & Chrome extension builds
+extension/node_modules/
+extension/dist/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local AI models, caches, indexes, and runtime data (NEVER commit)
+models/
+backend/data/
+*.gguf
+*.bin
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.db
+*.db-journal
+*.db-wal
+*.sqlite
+*.sqlite3
+*.npy
+*.npz
+
+# Secrets, tokens, environment files, and logs (NEVER commit)
+.env
+.env.*
+!.env.example
+*.log
+*secret*
+*token*
+*apikey*
+*api_key*
+
+# Private user documents and meeting recordings (NEVER commit)
+private-docs/
+.local_docs/
+recordings/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.webm
+!demo-data/**
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,17 @@
+# Normalize line endings across Ubuntu Linux and Windows 11 teammates
+* text=auto eol=lf
+
+# Windows scripts must stay CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Shell scripts must stay LF
+*.sh text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.pdf binary
+*.ico binary
+*.wasm binary

@@ -1,0 +1,226 @@
+{
+  "dataset_name": "development_set_v1",
+  "description": "20-item development set for tuning question detection, retrieval, routing, and abstention (Phases 1-4). Never use held-out set for tuning.",
+  "items": [
+    {
+      "id": "dev_01",
+      "text": "How many stalls did we approve for the winter event?",
+      "is_question_or_request": true,
+      "category": "document_fact",
+      "expected_mode": "source_excerpt",
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 2,
+      "expected_fact_substring": "12 stalls"
+    },
+    {
+      "id": "dev_02",
+      "text": "What is the approved catering budget for hot beverages at the winter event?",
+      "is_question_or_request": true,
+      "category": "document_fact",
+      "expected_mode": "document_answer",
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 2,
+      "expected_fact_substring": "450 dollars"
+    },
+    {
+      "id": "dev_03",
+      "text": "Who is the safety coordinator for the winter society event?",
+      "is_question_or_request": true,
+      "category": "document_fact",
+      "expected_mode": "document_answer",
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 1,
+      "expected_fact_substring": "Sara Ahmed"
+    },
+    {
+      "id": "dev_04",
+      "text": "Tell me how many team tables were approved for the spring coding hackathon.",
+      "is_question_or_request": true,
+      "category": "document_fact",
+      "expected_mode": "document_answer",
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "18 team tables"
+    },
+    {
+      "id": "dev_05",
+      "text": "What time do doors open to visitors for the winter society event?",
+      "is_question_or_request": true,
+      "category": "document_fact",
+      "expected_mode": "document_answer",
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 1,
+      "expected_fact_substring": "11:00 AM"
+    },
+    {
+      "id": "dev_06",
+      "text": "Did we approve a parking shuttle bus budget for the winter society event?",
+      "is_question_or_request": true,
+      "category": "missing_fact",
+      "expected_mode": "abstain",
+      "expected_fact_substring": "does not establish the answer"
+    },
+    {
+      "id": "dev_07",
+      "text": "How much are we paying the keynote DJ for the winter society event?",
+      "is_question_or_request": true,
+      "category": "missing_fact",
+      "expected_mode": "abstain",
+      "expected_fact_substring": "does not establish the answer"
+    },
+    {
+      "id": "dev_08",
+      "text": "What is the Wi-Fi password for the Main Campus Courtyard?",
+      "is_question_or_request": true,
+      "category": "missing_fact",
+      "expected_mode": "abstain",
+      "expected_fact_substring": "does not establish the answer"
+    },
+    {
+      "id": "dev_09",
+      "text": "What is the budget for the event?",
+      "is_question_or_request": true,
+      "category": "ambiguous_followup",
+      "expected_mode": "clarification",
+      "expected_fact_substring": "Which event"
+    },
+    {
+      "id": "dev_10",
+      "text": "When is the event taking place?",
+      "is_question_or_request": true,
+      "category": "ambiguous_followup",
+      "expected_mode": "clarification",
+      "expected_fact_substring": "Which event"
+    },
+    {
+      "id": "dev_11",
+      "text": "What is a relational database?",
+      "is_question_or_request": true,
+      "category": "general_knowledge",
+      "expected_mode": "general",
+      "expected_fact_substring": "table"
+    },
+    {
+      "id": "dev_12",
+      "text": "Explain the difference between TCP and UDP briefly.",
+      "is_question_or_request": true,
+      "category": "general_knowledge",
+      "expected_mode": "general",
+      "expected_fact_substring": "connection"
+    },
+    {
+      "id": "dev_13",
+      "text": "What does HTTP stand for?",
+      "is_question_or_request": true,
+      "category": "general_knowledge",
+      "expected_mode": "general",
+      "expected_fact_substring": "Hypertext"
+    },
+    {
+      "id": "dev_14",
+      "text": "Can you explain what a primary key is in SQL?",
+      "is_question_or_request": true,
+      "category": "general_knowledge",
+      "expected_mode": "general",
+      "expected_fact_substring": "unique"
+    },
+    {
+      "id": "dev_15",
+      "text": "We decided 12 stalls for the winter society event yesterday.",
+      "is_question_or_request": false,
+      "category": "non_question_statement",
+      "expected_mode": "ignore"
+    },
+    {
+      "id": "dev_16",
+      "text": "Sara Ahmed confirmed she will arrive at nine in the morning.",
+      "is_question_or_request": false,
+      "category": "non_question_statement",
+      "expected_mode": "ignore"
+    },
+    {
+      "id": "dev_17",
+      "text": "I think the catering budget of 450 dollars looks reasonable.",
+      "is_question_or_request": false,
+      "category": "non_question_statement",
+      "expected_mode": "ignore"
+    },
+    {
+      "id": "dev_18",
+      "text": "Hey Ali, thanks for joining the call.",
+      "is_question_or_request": false,
+      "category": "non_question_name_mention",
+      "expected_mode": "ignore"
+    },
+    {
+      "id": "dev_19",
+      "text": "Let us move on to the next slide on the agenda.",
+      "is_question_or_request": false,
+      "category": "non_question_statement",
+      "expected_mode": "ignore"
+    },
+    {
+      "id": "dev_20",
+      "text": "The audio quality on this call is very clear today.",
+      "is_question_or_request": false,
+      "category": "non_question_statement",
+      "expected_mode": "ignore"
+    }
+  ],
+  "phase3_extended_checks": [
+    {
+      "id": "dev_p3_01",
+      "text": "What number of vendor booths were authorized for the winter gathering?",
+      "is_question_or_request": true,
+      "category": "paraphrased_number",
+      "expected_mode": "document_answer",
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 2,
+      "expected_fact_substring": "12"
+    },
+    {
+      "id": "dev_p3_02",
+      "text": "What is the spending allowance for warm drinks and refreshments at the winter event?",
+      "is_question_or_request": true,
+      "category": "paraphrased_number",
+      "expected_mode": "document_answer",
+      "expected_doc": "winter_event_plan.pdf",
+      "expected_page": 2,
+      "expected_fact_substring": "450"
+    },
+    {
+      "id": "dev_p3_03",
+      "text": "How many group desks were authorized for the spring programming competition?",
+      "is_question_or_request": true,
+      "category": "paraphrased_number",
+      "expected_mode": "document_answer",
+      "expected_doc": "spring_hackathon_plan.txt",
+      "expected_page": 1,
+      "expected_fact_substring": "18"
+    },
+    {
+      "id": "dev_p3_04",
+      "text": "Did we approve a fireworks display budget for the winter society event?",
+      "is_question_or_request": true,
+      "category": "absent_fact",
+      "expected_mode": "abstain",
+      "expected_fact_substring": "does not establish the answer"
+    },
+    {
+      "id": "dev_p3_05",
+      "text": "What is the stale 2025 stall count vs the approved 2026 winter event stall count?",
+      "is_question_or_request": true,
+      "category": "stale_date_conflict",
+      "expected_mode": "document_answer",
+      "expected_fact_substring": "12"
+    },
+    {
+      "id": "dev_p3_06",
+      "text": "Is there a conflict in the winter event catering budget between the draft notes and the official plan?",
+      "is_question_or_request": true,
+      "category": "conflicting_documents",
+      "expected_mode": "document_answer",
+      "expected_fact_substring": "450"
+    }
+  ]
+}
