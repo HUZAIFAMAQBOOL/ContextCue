@@ -78,13 +78,15 @@ function setDocStatusMessage(text: string, kind: "none" | "info" | "error"): voi
 
 function renderDocumentList(docs: StoredDocumentItem[]): void {
   const selectedCount = docs.filter((d) => d.selected).length;
-  docSummaryEl.textContent = `${selectedCount} / ${docs.length} selected`;
+  docSummaryEl.textContent =
+    docs.length === 0
+      ? "0 docs"
+      : `${docs.length} ${docs.length === 1 ? "doc" : "docs"}, ${selectedCount} in use`;
   docListEl.innerHTML = "";
 
   if (docs.length === 0) {
     const emptyEl = document.createElement("div");
-    emptyEl.style.fontSize = "11px";
-    emptyEl.style.color = "#64748b";
+    emptyEl.className = "doc-empty";
     emptyEl.textContent = "No documents uploaded yet.";
     docListEl.appendChild(emptyEl);
     return;
@@ -108,6 +110,7 @@ function renderDocumentList(docs: StoredDocumentItem[]): void {
     const textCol = document.createElement("div");
     textCol.style.minWidth = "0";
     textCol.style.flex = "1";
+    textCol.style.overflow = "hidden";
 
     const nameEl = document.createElement("div");
     nameEl.className = "doc-name";
@@ -136,7 +139,10 @@ function renderDocumentList(docs: StoredDocumentItem[]): void {
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "doc-delete-btn";
-    delBtn.textContent = "Delete";
+    delBtn.title = `Delete ${doc.filename}`;
+    delBtn.setAttribute("aria-label", `Delete ${doc.filename}`);
+    delBtn.innerHTML =
+      '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8h6l.5-8M7 7v3.5M9 7v3.5" /></svg>';
     delBtn.addEventListener("click", () => {
       void removeDocument(doc.doc_id, doc.filename);
     });
@@ -273,19 +279,19 @@ async function checkBackendConnection(): Promise<void> {
     if (data.token_valid) {
       backendReady = true;
       backendDotEl.className = "status-dot active";
-      backendTextEl.textContent = "Connected (Token Verified)";
+      backendTextEl.textContent = "Connected";
       await refreshDocuments();
     } else {
       backendReady = false;
       backendDotEl.className = "status-dot warn";
       backendTextEl.textContent = token
-        ? "Connected (Invalid Token)"
-        : "Connected (Enter Session Token)";
+        ? "Invalid token"
+        : "Token needed";
     }
   } catch {
     backendReady = false;
     backendDotEl.className = "status-dot error";
-    backendTextEl.textContent = "Not running (127.0.0.1:8765)";
+    backendTextEl.textContent = "Offline";
     offlineInstructionsEl.style.display = "block";
   }
 
@@ -438,16 +444,16 @@ docOpenWindowBtn.addEventListener("click", () => {
 
 docDropzoneEl.addEventListener("dragover", (e) => {
   e.preventDefault();
-  docDropzoneEl.style.borderColor = "#38bdf8";
+  docDropzoneEl.classList.add("over");
 });
 
 docDropzoneEl.addEventListener("dragleave", () => {
-  docDropzoneEl.style.borderColor = "#475569";
+  docDropzoneEl.classList.remove("over");
 });
 
 docDropzoneEl.addEventListener("drop", (e) => {
   e.preventDefault();
-  docDropzoneEl.style.borderColor = "#475569";
+  docDropzoneEl.classList.remove("over");
   const file = e.dataTransfer?.files?.[0];
   if (file) {
     void uploadSelectedFile(file);
@@ -492,20 +498,10 @@ askBtn.addEventListener("click", async () => {
       const ansDiv = document.createElement("div");
       ansDiv.textContent = `[${tag} — ${src.filename}, page ${src.page}] ${data.text}`;
       const detailsEl = document.createElement("details");
-      detailsEl.style.marginTop = "6px";
-      detailsEl.style.fontSize = "11px";
-      detailsEl.style.color = "#94a3b8";
       const summaryEl = document.createElement("summary");
-      summaryEl.style.cursor = "pointer";
-      summaryEl.style.color = "#38bdf8";
       summaryEl.textContent = `Show source (${src.filename} — page ${src.page})`;
       const excerptDiv = document.createElement("div");
-      excerptDiv.style.marginTop = "4px";
-      excerptDiv.style.padding = "6px 8px";
-      excerptDiv.style.background = "rgba(15, 23, 42, 0.85)";
-      excerptDiv.style.borderRadius = "6px";
-      excerptDiv.style.border = "1px solid rgba(148, 163, 184, 0.25)";
-      excerptDiv.style.color = "#cbd5e1";
+      excerptDiv.className = "excerpt";
       excerptDiv.textContent = `"${String(src.excerpt || data.text)}"`;
       detailsEl.appendChild(summaryEl);
       detailsEl.appendChild(excerptDiv);

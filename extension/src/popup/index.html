@@ -3,19 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Local Meeting Assistant</title>
+    <title>ContextCue</title>
     <style>
       :root {
         color-scheme: dark;
+        --bg-0: #0d0e10;
+        --bg-1: #16181c;
+        --glass: rgba(255, 255, 255, 0.05);
+        --glass-hover: rgba(255, 255, 255, 0.08);
+        --hairline: rgba(255, 255, 255, 0.08);
+        --hairline-strong: rgba(255, 255, 255, 0.16);
+        --text: #ecebe8;
+        --text-2: #9a9a96;
+        --text-3: #6b6b68;
+        --accent: #8ee6c4;
+        --accent-soft: rgba(142, 230, 196, 0.14);
+        --danger: #ff8a7a;
+        --danger-soft: rgba(255, 138, 122, 0.12);
+        --warn: #f0c27a;
+        --r-panel: 14px;
+        --r-ctl: 10px;
+        --font: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--bg-0);
       }
       body {
-        width: 325px;
-        margin: 0;
-        padding: 15px;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: linear-gradient(145deg, #0b1120 0%, #0f172a 60%, #1e293b 100%);
-        color: #f8fafc;
+        position: relative;
+        width: 348px;
+        min-height: 200px;
+        margin: 0 auto;
+        padding: 16px;
+        overflow-x: hidden;
+        font-family: var(--font);
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text);
+        background: linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+        isolation: isolate;
       }
+      body::before,
+      body::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        border-radius: 50%;
+        filter: blur(48px);
+        pointer-events: none;
+      }
+      body::before {
+        width: 190px;
+        height: 190px;
+        top: -40px;
+        right: -50px;
+        background: rgba(142, 230, 196, 0.2);
+      }
+      body::after {
+        width: 220px;
+        height: 220px;
+        bottom: 40px;
+        left: -80px;
+        background: rgba(240, 180, 110, 0.13);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Header */
       .header {
         display: flex;
         align-items: center;
@@ -23,360 +85,703 @@
         margin-bottom: 12px;
       }
       .title {
-        font-size: 15px;
-        font-weight: 700;
-        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
         letter-spacing: -0.01em;
       }
+      .title span {
+        color: var(--accent);
+      }
       .badge {
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         padding: 3px 9px;
         border-radius: 999px;
-        background: rgba(2, 132, 199, 0.16);
-        color: #38bdf8;
-        border: 1px solid rgba(56, 189, 248, 0.4);
+        color: var(--text-2);
+        border: 1px solid var(--hairline);
+        background: var(--glass);
       }
-      .card {
-        background: rgba(30, 41, 59, 0.68);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        border-radius: 14px;
-        padding: 11px 13px;
-        margin-bottom: 12px;
-        font-size: 12.5px;
-        line-height: 1.45;
-        box-shadow: 0 8px 20px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      }
-      .card:hover {
-        border-color: rgba(56, 189, 248, 0.35);
-      }
-      .status-row {
+      .session {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding: 0 2px;
+        color: var(--text-2);
       }
+      .session strong {
+        font-weight: 500;
+        color: var(--text);
+      }
+
+      /* Glass panel */
+      .sec {
+        margin-bottom: 8px;
+        background: var(--glass);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        border: 1px solid var(--hairline);
+        border-radius: var(--r-panel);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+      .sec-head {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 11px 14px;
+        cursor: pointer;
+        border-radius: var(--r-panel);
+        transition: background 150ms ease;
+      }
+      .sec-head:hover {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .sec-head:focus-visible,
+      button:focus-visible,
+      .menu-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .sec-label,
+      .field-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-3);
+      }
+      .sec-sum {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-2);
+        white-space: nowrap;
+      }
+      .sec-sum > span:last-child,
+      .sec-sum > strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 400;
+      }
+      .chev {
+        flex: 0 0 auto;
+        width: 14px;
+        height: 14px;
+        color: var(--text-3);
+        transition: transform 220ms ease;
+      }
+      .sec[data-open="true"] .chev {
+        transform: rotate(180deg);
+      }
+      .sec-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        opacity: 0;
+        transition: grid-template-rows 240ms ease, opacity 200ms ease, visibility 0s linear 240ms;
+      }
+      .sec[data-open="true"] .sec-body {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        opacity: 1;
+        transition: grid-template-rows 240ms ease, opacity 200ms ease, visibility 0s;
+      }
+      .sec-inner {
+        min-height: 0;
+        overflow: hidden;
+      }
+      .sec-pad {
+        padding: 2px 14px 14px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sec-body,
+        .sec[data-open="true"] .sec-body,
+        .chev,
+        .menu-pop {
+          transition: none !important;
+        }
+      }
+
       .status-dot {
+        flex: 0 0 auto;
         display: inline-block;
-        width: 8px;
-        height: 8px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
-        background: #94a3b8;
-        margin-right: 6px;
+        background: var(--text-3);
       }
       .status-dot.active {
-        background: #22c55e;
+        background: var(--accent);
+        box-shadow: 0 0 0 3px rgba(142, 230, 196, 0.16);
       }
       .status-dot.error {
-        background: #ef4444;
+        background: var(--danger);
       }
       .status-dot.warn {
-        background: #f59e0b;
+        background: var(--warn);
       }
       .field-label {
         display: block;
-        font-size: 11px;
-        color: #94a3b8;
-        margin-top: 8px;
-        margin-bottom: 4px;
+        margin: 12px 0 6px;
       }
-      .token-row {
+      .field-label:first-child {
+        margin-top: 0;
+      }
+      .row {
         display: flex;
         gap: 6px;
+        align-items: center;
       }
+
+      /* Inputs */
       input[type="password"],
       input[type="text"] {
         flex: 1;
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(148, 163, 184, 0.28);
-        border-radius: 10px;
-        padding: 7px 10px;
-        color: #f8fafc;
-        font-size: 12px;
-        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        min-width: 0;
+        height: 32px;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--hairline);
+        border-radius: var(--r-ctl);
+        padding: 0 10px;
+        color: var(--text);
+        font: inherit;
+        font-size: 12.5px;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+      input::placeholder {
+        color: var(--text-3);
       }
       input[type="password"]:focus,
       input[type="text"]:focus {
         outline: none;
-        border-color: #38bdf8;
-        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(142, 230, 196, 0.16);
+      }
+      input[type="checkbox"] {
+        accent-color: var(--accent);
+      }
+      input[type="file"] {
+        flex: 1;
+        min-width: 0;
+        font-size: 11px;
+        color: var(--text-2);
+      }
+      input[type="file"]::file-selector-button {
+        font: inherit;
+        font-size: 11.5px;
+        margin-right: 8px;
+        padding: 5px 10px;
+        color: var(--text);
+        background: var(--glass);
+        border: 1px solid var(--hairline);
+        border-radius: var(--r-ctl);
+        cursor: pointer;
+      }
+
+      /* Buttons */
+      button {
+        font: inherit;
+        cursor: pointer;
+        color: var(--text);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
       }
       .small-btn {
         flex: 0 0 auto;
-        padding: 6px 11px;
-        font-size: 11.5px;
-        border-radius: 9px;
-        background: rgba(51, 65, 85, 0.82);
-        color: #f8fafc;
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        height: 32px;
+        padding: 0 12px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: var(--r-ctl);
+        background: var(--glass);
+        border: 1px solid var(--hairline);
+        transition: background 150ms ease, border-color 150ms ease;
       }
       .small-btn:hover:not(:disabled) {
-        background: rgba(71, 85, 105, 0.95);
-        border-color: rgba(56, 189, 248, 0.5);
-        transform: translateY(-1.5px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        background: var(--glass-hover);
+        border-color: var(--hairline-strong);
       }
-      .small-btn:active:not(:disabled) {
-        transform: translateY(0) scale(0.97);
+      .small-btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #0d1512;
       }
-      .instructions-box {
-        display: none;
-        margin-top: 8px;
-        padding: 8px;
-        border-radius: 6px;
-        background: #0f172a;
-        border: 1px solid #475569;
-        font-size: 11px;
-        color: #cbd5e1;
+      .small-btn.primary:hover:not(:disabled) {
+        background: #a3edd0;
+        border-color: #a3edd0;
       }
-      .instructions-box code {
-        display: block;
-        margin-top: 4px;
-        padding: 4px 6px;
-        background: #1e293b;
-        border-radius: 4px;
-        color: #38bdf8;
-        word-break: break-all;
+      .small-btn svg,
+      .doc-delete-btn svg {
+        width: 13px;
+        height: 13px;
+        vertical-align: -2px;
+        margin-right: 4px;
       }
       .controls {
         display: flex;
         gap: 8px;
+        margin-top: 12px;
       }
-      button {
+      .big-btn {
         flex: 1;
-        padding: 9px 13px;
-        border-radius: 11px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        height: 38px;
         font-size: 13px;
         font-weight: 600;
-        cursor: pointer;
-        transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-      button:hover:not(:disabled) {
-        transform: translateY(-1.5px);
-        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.32);
-      }
-      button:active:not(:disabled) {
-        transform: translateY(0) scale(0.97);
-      }
-      button:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
+        border-radius: var(--r-ctl);
+        border: 1px solid var(--hairline);
+        background: var(--glass);
+        transition: background 150ms ease, border-color 150ms ease;
       }
       #start-btn {
-        background: linear-gradient(135deg, #2563eb, #0284c7);
-        color: #ffffff;
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #0d1512;
       }
       #start-btn:hover:not(:disabled) {
-        background: linear-gradient(135deg, #3b82f6, #0ea5e9);
-        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        background: #a3edd0;
       }
       #stop-btn {
-        background: linear-gradient(135deg, #dc2626, #b91c1c);
-        color: #ffffff;
+        color: var(--danger);
+        background: var(--danger-soft);
+        border-color: rgba(255, 138, 122, 0.28);
       }
       #stop-btn:hover:not(:disabled) {
-        background: linear-gradient(135deg, #ef4444, #dc2626);
-        box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+        background: rgba(255, 138, 122, 0.2);
       }
       .hint {
         margin-top: 10px;
         font-size: 11.5px;
-        color: #94a3b8;
+        color: var(--text-3);
+      }
+
+      .instructions-box {
+        display: none;
+        margin-top: 10px;
+        padding: 9px 10px;
+        border-radius: var(--r-ctl);
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--hairline);
+        font-size: 11.5px;
+        color: var(--text-2);
+      }
+      .instructions-box strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .instructions-box code {
+        display: block;
+        margin-top: 4px;
+        padding: 5px 7px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 6px;
+        color: var(--accent);
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: 10.5px;
+        word-break: break-all;
+      }
+      .instructions-box .os {
+        margin-top: 6px;
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-3);
+      }
+
+      /* Custom dropdown */
+      .menu {
+        position: relative;
+      }
+      .menu-btn {
+        width: 100%;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 10px;
+        font-size: 12.5px;
+        text-align: left;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--hairline);
+        border-radius: var(--r-ctl);
+        transition: border-color 150ms ease;
+      }
+      .menu-btn:hover {
+        border-color: var(--hairline-strong);
+      }
+      .menu-btn svg {
+        width: 14px;
+        height: 14px;
+        color: var(--text-3);
+      }
+      .menu-pop {
+        display: none;
+        margin: 4px 0 0;
+        padding: 4px;
+        list-style: none;
+        background: rgba(26, 28, 32, 0.92);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 12px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 36px rgba(0, 0, 0, 0.5);
+      }
+      .menu[data-open="true"] .menu-pop {
+        display: block;
+        animation: pop-in 150ms ease;
+      }
+      @keyframes pop-in {
+        from {
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .menu[data-open="true"] .menu-pop {
+          animation: none;
+        }
+      }
+      .menu-opt {
+        padding: 7px 9px;
+        border-radius: 8px;
+        cursor: pointer;
+        outline: none;
+      }
+      .menu-opt.active {
+        background: var(--glass-hover);
+      }
+      .menu-opt .opt-name {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .menu-opt .opt-desc {
+        font-size: 11px;
+        color: var(--text-2);
+      }
+      .menu-opt .tick {
+        width: 13px;
+        height: 13px;
+        color: var(--accent);
+        visibility: hidden;
+      }
+      .menu-opt[aria-selected="true"] .tick {
+        visibility: visible;
+      }
+
+      /* Documents */
+      .dropzone {
+        padding: 10px;
+        border: 1px dashed var(--hairline-strong);
+        border-radius: var(--r-ctl);
+        background: rgba(0, 0, 0, 0.18);
+        transition: border-color 150ms ease, background 150ms ease;
+      }
+      .dropzone.over {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .dz-hint {
+        font-size: 11.5px;
+        color: var(--text-2);
+        margin-bottom: 8px;
+      }
+      .dz-hint svg {
+        width: 14px;
+        height: 14px;
+        vertical-align: -3px;
+        margin-right: 4px;
+        color: var(--text-3);
       }
       .doc-list {
-        margin-top: 8px;
-        max-height: 140px;
+        margin-top: 10px;
+        max-height: 150px;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
         gap: 6px;
       }
+      .doc-empty {
+        font-size: 11.5px;
+        color: var(--text-3);
+      }
       .doc-item {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        padding: 7px 10px;
-        border-radius: 10px;
-        background: rgba(15, 23, 42, 0.65);
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        font-size: 11.5px;
-        transition: border-color 0.18s ease, background 0.18s ease;
+        gap: 8px;
+        padding: 7px 8px 7px 10px;
+        border-radius: var(--r-ctl);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--hairline);
+        transition: background 150ms ease, border-color 150ms ease;
       }
       .doc-item:hover {
-        border-color: rgba(56, 189, 248, 0.4);
-        background: rgba(15, 23, 42, 0.85);
+        background: rgba(255, 255, 255, 0.06);
+        border-color: var(--hairline-strong);
       }
       .doc-left {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
         min-width: 0;
         flex: 1;
       }
       .doc-name {
+        font-size: 12.5px;
         font-weight: 600;
-        color: #f8fafc;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .doc-meta {
         font-size: 10.5px;
-        color: #94a3b8;
+        color: var(--text-3);
+        font-variant-numeric: tabular-nums;
       }
       .doc-badge {
         font-size: 10px;
         font-weight: 600;
-        padding: 1px 6px;
+        letter-spacing: 0.04em;
+        padding: 1px 7px;
         border-radius: 999px;
-        background: rgba(34, 197, 94, 0.15);
-        color: #4ade80;
-        border: 1px solid rgba(34, 197, 94, 0.35);
+        color: var(--accent);
+        background: var(--accent-soft);
       }
       .doc-delete-btn {
         flex: 0 0 auto;
-        padding: 3px 7px;
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 6px;
         font-size: 11px;
-        border-radius: 4px;
-        background: rgba(239, 68, 68, 0.18);
-        color: #fca5a5;
-        border: 1px solid rgba(239, 68, 68, 0.4);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--danger);
+        border: 1px solid transparent;
+        transition: background 150ms ease, border-color 150ms ease;
+      }
+      .doc-delete-btn svg {
+        margin-right: 0;
+      }
+      .doc-delete-btn:hover {
+        background: var(--danger-soft);
+        border-color: rgba(255, 138, 122, 0.28);
       }
       .doc-status-box {
         display: none;
-        margin-top: 6px;
-        padding: 6px 8px;
-        border-radius: 6px;
-        font-size: 11px;
+        margin-top: 8px;
+        padding: 6px 9px;
+        border-radius: 8px;
+        font-size: 11.5px;
       }
       .doc-status-box.info {
         display: block;
-        background: rgba(56, 189, 248, 0.12);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        color: #bae6fd;
+        background: var(--accent-soft);
+        border: 1px solid rgba(142, 230, 196, 0.25);
+        color: var(--accent);
       }
       .doc-status-box.error {
         display: block;
-        background: rgba(239, 68, 68, 0.15);
-        border: 1px solid rgba(239, 68, 68, 0.4);
-        color: #fecaca;
+        background: var(--danger-soft);
+        border: 1px solid rgba(255, 138, 122, 0.28);
+        color: var(--danger);
+      }
+
+      /* Ask */
+      .ask-result {
+        display: none;
+        margin-top: 10px;
+        padding: 9px 10px;
+        font-size: 12.5px;
+        color: var(--text);
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--hairline);
+        border-radius: var(--r-ctl);
+        overflow-wrap: anywhere;
+      }
+      .ask-result details {
+        margin-top: 8px;
+        font-size: 11.5px;
+        color: var(--text-2);
+      }
+      .ask-result summary {
+        cursor: pointer;
+        color: var(--accent);
+      }
+      .ask-result .excerpt {
+        margin-top: 6px;
+        padding: 7px 9px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--hairline);
+        color: var(--text-2);
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
       }
     </style>
   </head>
   <body>
     <div class="header">
-      <h1 class="title">Local Meeting Assistant</h1>
-      <span class="badge">Local Mode</span>
+      <h1 class="title">Context<span>Cue</span></h1>
+      <span class="badge">Local</span>
     </div>
 
-    <div class="card">
-      <div class="status-row">
-        <span>
+    <div class="session">
+      <span id="status-dot" class="status-dot"></span>
+      <strong id="status-text">Idle (Ready)</strong>
+      <span id="step-label" hidden></span>
+    </div>
+
+    <section class="sec" id="sec-connection" data-open="true">
+      <button class="sec-head" type="button" aria-expanded="true" aria-controls="body-connection">
+        <span class="sec-label">Connection</span>
+        <span class="sec-sum">
           <span id="backend-dot" class="status-dot"></span>
-          <strong id="backend-text">Checking backend...</strong>
+          <span id="backend-text">Checking...</span>
         </span>
-        <button id="check-btn" class="small-btn" type="button">Check</button>
-      </div>
-
-      <label class="field-label" for="token-input">Session Token (from backend terminal / .env)</label>
-      <div class="token-row">
-        <input id="token-input" type="password" placeholder="e.g. local-dev-token-8765" />
-        <button id="save-token-btn" class="small-btn" type="button">Save</button>
-      </div>
-
-      <div id="offline-instructions" class="instructions-box">
-        <strong>Backend not running on 127.0.0.1:8765.</strong>
-        Start it in your project terminal with:
-        <code>~/venvs/meeting-assistant/bin/uvicorn backend.app.main:app --host 127.0.0.1 --port 8765</code>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="status-row">
-        <span>
-          <span id="status-dot" class="status-dot"></span>
-          <strong id="status-text">Idle (Ready)</strong>
-        </span>
-        <span id="step-label" style="color: #94a3b8; font-size: 11px;">Phase 4</span>
-      </div>
-      <label class="field-label" for="policy-select">Answer Policy Mode (Step 3.4)</label>
-      <select
-        id="policy-select"
-        style="width: 100%; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 10px; padding: 7px 10px; color: #f8fafc; font-size: 12px;"
-      >
-        <option value="automatic">Automatic (Documents + General)</option>
-        <option value="document_only">Document-only (Abstains if unsupported)</option>
-        <option value="general_only">General-only (Ignore documents)</option>
-      </select>
-    </div>
-
-    <div class="card">
-      <div class="status-row">
-        <strong style="font-size: 12px;">Meeting Documents (PDF / DOCX / TXT)</strong>
-        <div style="display: flex; align-items: center; gap: 6px;">
-          <span id="doc-summary" style="font-size: 11px; color: #94a3b8;">0 selected</span>
-          <button
-            id="doc-open-window-btn"
-            class="small-btn"
-            type="button"
-            style="padding: 3px 7px; font-size: 10.5px; background: #2563eb;"
-            title="Opens a persistent uploader tab so Linux Chrome does not close the popup when the file dialog opens"
-          >
-            + Add File
-          </button>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+      </button>
+      <div class="sec-body" id="body-connection">
+        <div class="sec-inner">
+          <div class="sec-pad">
+            <label class="field-label" for="token-input">Session token</label>
+            <div class="row">
+              <input id="token-input" type="password" placeholder="Token from the backend terminal or .env" />
+              <button id="save-token-btn" class="small-btn" type="button">Save</button>
+              <button id="check-btn" class="small-btn" type="button">Check</button>
+            </div>
+            <div id="offline-instructions" class="instructions-box">
+              <strong>The backend is not running on 127.0.0.1:8765.</strong>
+              From the repo root, with PYTHONPATH set to the repo root, run:
+              <code>python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8765</code>
+              <div class="os">Windows PowerShell</div>
+              <code>$env:PYTHONPATH = "."; python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8765</code>
+            </div>
+          </div>
         </div>
       </div>
-      <div id="doc-dropzone" style="margin-top: 6px; padding: 8px; border: 1px dashed #475569; border-radius: 6px; background: #0f172a;">
-        <div style="font-size: 11px; color: #94a3b8; margin-bottom: 5px;">
-          Choose or drag &amp; drop a <strong>.pdf</strong>, <strong>.docx</strong>, or <strong>.txt</strong> file (auto-uploads on select):
-        </div>
-        <div class="token-row">
-          <input
-            id="doc-file-input"
-            type="file"
-            accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-            style="font-size: 11px; color: #cbd5e1; width: 100%;"
-          />
-          <button id="doc-upload-btn" class="small-btn" type="button" style="background: #2563eb;">
-            Upload
-          </button>
-        </div>
-      </div>
-      <div id="doc-status-msg" class="doc-status-box"></div>
-      <div id="doc-list" class="doc-list">
-        <div style="font-size: 11px; color: #64748b;">No documents uploaded yet.</div>
-      </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <label class="field-label" for="ask-input" style="margin-top: 0;">
-        Test Local PDF &amp; Ollama (Steps 1.7 &amp; 1.8)
-      </label>
-      <div class="token-row">
-        <input
-          id="ask-input"
-          type="text"
-          value="How many stalls did we approve for the winter event?"
-          placeholder="Ask a question..."
-        />
-        <button id="ask-btn" class="small-btn" type="button" style="background: #2563eb;">
-          Ask
-        </button>
+    <section class="sec" id="sec-mode" data-open="false">
+      <button class="sec-head" type="button" aria-expanded="false" aria-controls="body-mode">
+        <span class="sec-label">Answer mode</span>
+        <span class="sec-sum"><span id="policy-summary">Automatic</span></span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+      </button>
+      <div class="sec-body" id="body-mode">
+        <div class="sec-inner">
+          <div class="sec-pad">
+            <select id="policy-select" hidden aria-hidden="true" tabindex="-1">
+              <option value="automatic">Automatic</option>
+              <option value="document_only">Document only</option>
+              <option value="general_only">General only</option>
+            </select>
+            <div class="menu" id="policy-menu" data-open="false">
+              <button
+                class="menu-btn"
+                id="policy-menu-btn"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="policy-menu-list"
+                aria-label="Answer mode"
+              >
+                <span id="policy-menu-label">Automatic</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+              </button>
+              <ul class="menu-pop" id="policy-menu-list" role="listbox" tabindex="-1" aria-label="Answer mode"></ul>
+            </div>
+          </div>
+        </div>
       </div>
-      <div
-        id="ask-result"
-        style="margin-top: 8px; font-size: 12px; color: #e2e8f0; display: none; background: #0f172a; padding: 8px; border-radius: 6px; border: 1px solid #334155;"
-      ></div>
-    </div>
+    </section>
+
+    <section class="sec" id="sec-docs" data-open="true">
+      <button class="sec-head" type="button" aria-expanded="true" aria-controls="body-docs">
+        <span class="sec-label">Documents</span>
+        <span class="sec-sum"><span id="doc-summary" class="num">0 docs</span></span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+      </button>
+      <div class="sec-body" id="body-docs">
+        <div class="sec-inner">
+          <div class="sec-pad">
+            <div id="doc-dropzone" class="dropzone">
+              <div class="dz-hint">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11V3M5 6l3-3 3 3M3 13h10" /></svg>
+                Drop a PDF, DOCX or TXT file, or choose one. It uploads on select.
+              </div>
+              <div class="row">
+                <input
+                  id="doc-file-input"
+                  type="file"
+                  accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                />
+                <button id="doc-upload-btn" class="small-btn primary" type="button">Upload</button>
+              </div>
+              <div class="row" style="margin-top: 8px">
+                <button
+                  id="doc-open-window-btn"
+                  class="small-btn"
+                  type="button"
+                  title="Opens the uploader in its own tab, so the popup does not close when the file dialog opens"
+                >
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>Add file in new tab
+                </button>
+              </div>
+            </div>
+            <div id="doc-status-msg" class="doc-status-box"></div>
+            <div id="doc-list" class="doc-list">
+              <div class="doc-empty">No documents uploaded yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-ask" data-open="false">
+      <button class="sec-head" type="button" aria-expanded="false" aria-controls="body-ask">
+        <span class="sec-label">Try a question</span>
+        <span class="sec-sum"><span>Test your setup</span></span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+      </button>
+      <div class="sec-body" id="body-ask">
+        <div class="sec-inner">
+          <div class="sec-pad">
+            <div class="row">
+              <input
+                id="ask-input"
+                type="text"
+                value="How many stalls did we approve for the winter event?"
+                placeholder="Ask a question..."
+                aria-label="Question"
+              />
+              <button id="ask-btn" class="small-btn primary" type="button">Ask</button>
+            </div>
+            <div id="ask-result" class="ask-result"></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <div class="controls">
-      <button id="start-btn" type="button">Start</button>
-      <button id="stop-btn" type="button" disabled>Stop</button>
+      <button id="start-btn" class="big-btn" type="button">Start</button>
+      <button id="stop-btn" class="big-btn" type="button" disabled>Stop</button>
     </div>
 
     <div id="hint-text" class="hint">
@@ -384,5 +789,6 @@
     </div>
 
     <script type="module" src="./popup.ts"></script>
+    <script type="module" src="./ui.ts"></script>
   </body>
 </html>

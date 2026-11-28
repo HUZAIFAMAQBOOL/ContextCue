@@ -18,213 +18,358 @@ function initOverlay(): void {
   const wrapper = document.createElement("div");
   wrapper.innerHTML = `
     <style>
-      .card {
-        width: 350px;
-        background: rgba(15, 23, 42, 0.78);
-        backdrop-filter: blur(16px) saturate(180%);
-        -webkit-backdrop-filter: blur(16px) saturate(180%);
-        color: #f8fafc;
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        border-radius: 18px;
-        box-shadow: 0 16px 38px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        padding: 14px 16px;
-        font-size: 13px;
-        line-height: 1.48;
-        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      :host {
+        all: initial;
       }
-      .card:hover {
-        border-color: rgba(56, 189, 248, 0.4);
-        box-shadow: 0 20px 44px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      * {
+        box-sizing: border-box;
+      }
+      .card {
+        --accent: #8ee6c4;
+        --text: #ecebe8;
+        --text-2: #9a9a96;
+        --text-3: #6b6b68;
+        --danger: #ff8a7a;
+        --warn: #f0c27a;
+        --hairline: rgba(255, 255, 255, 0.1);
+        width: 360px;
+        max-width: calc(100vw - 40px);
+        interpolate-size: allow-keywords;
+        background: rgba(18, 19, 22, 0.62);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        color: var(--text);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 48px rgba(0, 0, 0, 0.45);
+        font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+        padding: 12px 14px 14px;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
       .top-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 10px;
+        gap: 8px;
       }
       .brand {
-        font-weight: 700;
-        font-size: 13.5px;
+        font-weight: 600;
+        font-size: 14px;
         letter-spacing: -0.01em;
-        color: #f1f5f9;
+        color: var(--text);
+      }
+      .brand b {
+        font-weight: 600;
+        color: var(--accent);
       }
       .badges {
         display: flex;
         gap: 6px;
         align-items: center;
+        min-width: 0;
       }
       .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 150px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         font-size: 11px;
-        font-weight: 600;
+        font-weight: 500;
         padding: 3px 9px;
         border-radius: 999px;
-        border: 1px solid rgba(148, 163, 184, 0.3);
-        background: rgba(30, 41, 59, 0.72);
-        color: #cbd5e1;
-        transition: all 0.2s ease;
+        border: 1px solid var(--hairline);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-2);
+        transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+      }
+      .pill::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--text-3);
       }
       .pill.active {
-        background: rgba(34, 197, 94, 0.2);
-        color: #4ade80;
-        border-color: rgba(34, 197, 94, 0.5);
-        box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+        color: var(--text);
+      }
+      .pill.active::before {
+        background: var(--accent);
+        box-shadow: 0 0 0 3px rgba(142, 230, 196, 0.18);
       }
       .pill.busy {
-        background: rgba(234, 179, 8, 0.2);
-        color: #fde047;
-        border-color: rgba(234, 179, 8, 0.5);
-        box-shadow: 0 0 10px rgba(234, 179, 8, 0.2);
+        color: var(--text);
       }
-      .pill.paused {
-        background: rgba(148, 163, 184, 0.22);
-        color: #cbd5e1;
-        border-color: rgba(148, 163, 184, 0.45);
+      .pill.busy::before {
+        background: var(--warn);
+      }
+      .pill.paused::before {
+        background: var(--text-2);
       }
       .pill.error {
-        background: rgba(239, 68, 68, 0.22);
-        color: #fca5a5;
-        border-color: rgba(239, 68, 68, 0.5);
+        color: var(--danger);
+        border-color: rgba(255, 138, 122, 0.3);
+        background: rgba(255, 138, 122, 0.1);
       }
-      .pill.mode {
-        color: #38bdf8;
-        border-color: rgba(2, 132, 199, 0.55);
-        background: rgba(2, 132, 199, 0.15);
+      .pill.error::before {
+        background: var(--danger);
       }
-      .upload-pill-btn {
-        background: rgba(30, 41, 59, 0.78);
-        color: #38bdf8;
-        border: 1px solid rgba(56, 189, 248, 0.45);
+      .chip-btn {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border: 1px solid var(--hairline);
         border-radius: 999px;
         padding: 3px 9px;
         font-size: 11px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background 150ms ease, border-color 150ms ease;
       }
-      .upload-pill-btn:hover {
-        background: rgba(56, 189, 248, 0.22);
-        border-color: #38bdf8;
-        color: #e0f2fe;
-        transform: translateY(-1px) scale(1.02);
-        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+      .chip-btn:hover {
+        background: rgba(255, 255, 255, 0.11);
+        border-color: rgba(255, 255, 255, 0.2);
       }
-      .upload-pill-btn:active {
-        transform: translateY(0) scale(0.98);
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        color: var(--text-2);
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        transition: background 150ms ease, color 150ms ease;
+      }
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+      }
+      .icon-btn svg {
+        width: 14px;
+        height: 14px;
+        transition: transform 200ms ease;
+      }
+      .card.min .icon-btn svg {
+        transform: rotate(180deg);
+      }
+      .body {
+        display: grid;
+        grid-template-rows: 1fr;
+        margin-top: 10px;
+        transition: grid-template-rows 220ms ease, opacity 180ms ease, margin 220ms ease;
+      }
+      .body > .body-inner {
+        min-height: 0;
+        overflow: hidden;
+      }
+      .card.min {
+        width: auto;
+        padding: 8px 10px;
+        border-radius: 999px;
+      }
+      .card.min .body {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        margin-top: 0;
+        pointer-events: none;
+        visibility: hidden;
+      }
+      .card.min .hide-min {
+        display: none;
       }
       .section-label {
         font-size: 10.5px;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #94a3b8;
-        margin-top: 8px;
-        margin-bottom: 3px;
-      }
-      .live-speech-box {
-        font-size: 12px;
-        color: #cbd5e1;
-        background: rgba(15, 23, 42, 0.6);
-        border: 1px solid rgba(148, 163, 184, 0.2);
-        border-radius: 10px;
-        padding: 6px 10px;
-        margin-bottom: 6px;
-        font-style: italic;
-        transition: border-color 0.2s ease;
+        letter-spacing: 0.08em;
+        color: var(--text-3);
+        margin: 12px 0 4px;
       }
       .question-box {
         font-weight: 600;
-        color: #f8fafc;
-        margin-bottom: 6px;
-        padding: 2px 0;
+        font-size: 14px;
+        color: var(--text);
+        overflow-wrap: anywhere;
       }
       .answer-box {
-        background: rgba(30, 41, 59, 0.68);
-        border: 1px solid rgba(148, 163, 184, 0.24);
-        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
         padding: 10px 12px;
-        color: #f1f5f9;
+        color: var(--text);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        transition: all 0.2s ease;
+        overflow-wrap: anywhere;
+        max-height: 220px;
+        overflow-y: auto;
+      }
+      #answer-type {
+        color: var(--accent);
+        text-transform: none;
+        letter-spacing: 0.02em;
+        font-weight: 500;
       }
       details {
-        margin-top: 8px;
+        margin-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        padding-top: 8px;
         font-size: 12px;
-        color: #94a3b8;
+        color: var(--text-2);
+      }
+      details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size 200ms ease, content-visibility 200ms allow-discrete;
+      }
+      details[open]::details-content {
+        block-size: auto;
       }
       summary {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        list-style: none;
         cursor: pointer;
-        color: #38bdf8;
-        font-weight: 500;
-        padding: 2px 4px;
+        padding: 2px 0;
         border-radius: 6px;
-        transition: color 0.15s ease, background 0.15s ease;
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-3);
+        transition: color 150ms ease;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::after {
+        content: "";
+        margin-left: auto;
+        width: 6px;
+        height: 6px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        transform: rotate(45deg) translate(-2px, -2px);
+        transition: transform 200ms ease;
+      }
+      details[open] > summary::after {
+        transform: rotate(225deg) translate(-2px, -2px);
       }
       summary:hover {
-        color: #7dd3fc;
-        background: rgba(56, 189, 248, 0.1);
+        color: var(--text-2);
+      }
+      .sum-meta {
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .live-speech-box {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--text-2);
+        font-style: italic;
+        overflow-wrap: anywhere;
+        max-height: 90px;
+        overflow-y: auto;
       }
       .source-excerpt {
-        margin-top: 5px;
+        margin-top: 6px;
         padding: 8px 10px;
-        background: rgba(15, 23, 42, 0.65);
+        background: rgba(255, 255, 255, 0.05);
         border-radius: 10px;
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--text-2);
         white-space: pre-wrap;
+        overflow-wrap: anywhere;
         max-height: 150px;
         overflow-y: auto;
       }
+      .doc-banner {
+        display: none;
+        margin-top: 10px;
+        padding: 6px 9px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--hairline);
+        color: var(--text-2);
+      }
+      .doc-banner.ok {
+        color: var(--accent);
+        border-color: rgba(142, 230, 196, 0.3);
+      }
+      .doc-banner.err {
+        color: var(--danger);
+        border-color: rgba(255, 138, 122, 0.3);
+      }
       .controls {
         display: flex;
-        gap: 7px;
+        gap: 6px;
         margin-top: 12px;
       }
       .btn {
         flex: 1;
-        background: rgba(30, 41, 59, 0.78);
-        color: #e2e8f0;
-        border: 1px solid rgba(148, 163, 184, 0.3);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border: 1px solid var(--hairline);
         border-radius: 10px;
         padding: 6px 8px;
         font-size: 11.5px;
         font-weight: 600;
-        cursor: pointer;
-        transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        white-space: nowrap;
+        transition: background 150ms ease, border-color 150ms ease;
       }
       .btn:hover {
-        background: rgba(51, 65, 85, 0.9);
-        border-color: rgba(148, 163, 184, 0.55);
-        color: #ffffff;
-        transform: translateY(-1.5px);
-        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.28);
-      }
-      .btn:active {
-        transform: translateY(0) scale(0.97);
+        background: rgba(255, 255, 255, 0.11);
+        border-color: rgba(255, 255, 255, 0.2);
       }
       .btn.stop {
-        border-color: rgba(239, 68, 68, 0.5);
-        background: rgba(127, 29, 29, 0.35);
-        color: #fca5a5;
+        color: var(--danger);
+        background: rgba(255, 138, 122, 0.1);
+        border-color: rgba(255, 138, 122, 0.28);
       }
       .btn.stop:hover {
-        background: rgba(220, 38, 38, 0.45);
-        border-color: #ef4444;
-        color: #fef2f2;
-        box-shadow: 0 5px 14px rgba(220, 38, 38, 0.3);
+        background: rgba(255, 138, 122, 0.2);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after,
+        details::details-content {
+          transition: none !important;
+        }
       }
     </style>
     <div class="card" id="overlay-card">
       <div class="top-bar">
-        <span class="brand">Local Meeting Assistant</span>
+        <span class="brand">Context<b>Cue</b></span>
         <div class="badges">
           <button
             id="btn-upload-doc"
-            class="upload-pill-btn"
+            class="chip-btn hide-min"
             type="button"
-            title="Upload a PDF, DOCX, or TXT meeting document directly from Google Meet"
+            title="Upload a PDF, DOCX, or TXT document directly from Google Meet"
           >
-            + Upload Doc
+            Add document
           </button>
           <input
             id="overlay-file-input"
@@ -232,50 +377,60 @@ function initOverlay(): void {
             accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
             style="display: none;"
           />
-          <span class="pill mode">Local</span>
           <button
             id="policy-pill"
-            class="upload-pill-btn"
+            class="chip-btn hide-min"
             type="button"
-            title="Click to switch answer routing policy (Auto → Doc-only → Gen-only)"
+            title="Click to switch answer mode (Auto, Doc-only, Gen-only)"
           >
             Policy: Auto
           </button>
           <span class="pill" id="status-pill">Idle (Ready)</span>
+          <button
+            id="btn-minimize"
+            class="icon-btn"
+            type="button"
+            aria-expanded="true"
+            aria-label="Minimize ContextCue"
+            title="Minimize"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
+          </button>
         </div>
       </div>
-      <div
-        id="overlay-doc-banner"
-        style="display: none; margin-bottom: 6px; padding: 5px 8px; border-radius: 6px; font-size: 11.5px; background: #0f172a; border: 1px solid #334155; color: #bae6fd;"
-      ></div>
+      <div class="body">
+        <div class="body-inner">
+          <div id="overlay-doc-banner" class="doc-banner"></div>
 
-      <div class="section-label">Live Heard Speech (<span id="stt-meta">Waiting...</span>)</div>
-      <div class="live-speech-box" id="live-speech-text">
-        Listening for speech in Google Meet...
-      </div>
+          <div class="section-label">Question</div>
+          <div class="question-box" id="question-text">
+            Waiting for a question in Google Meet...
+          </div>
 
-      <div class="section-label">Detected Question</div>
-      <div class="question-box" id="question-text">
-        Waiting for a question in Google Meet...
-      </div>
+          <div class="section-label">Answer <span id="answer-type">Listening</span></div>
+          <div class="answer-box" id="answer-text">
+            Ask a question out loud in the call to get an automatic local answer here.
+          </div>
 
-      <div class="section-label">Suggested Answer (<span id="answer-type">Placeholder</span>)</div>
-      <div class="answer-box" id="answer-text">
-        Step 1.1 placeholder panel loaded. Click Start in the extension popup or use the buttons below.
-      </div>
+          <details id="live-details">
+            <summary><span>Live heard speech</span><span class="sum-meta" id="stt-meta">Waiting...</span></summary>
+            <div class="live-speech-box" id="live-speech-text">
+              Listening for speech in Google Meet...
+            </div>
+          </details>
 
-      <details id="source-details" style="display: none;">
-        <summary id="source-summary">Show source (example_plan.pdf — page 1)</summary>
-        <div class="source-excerpt" id="source-excerpt">
-          Collapsible source excerpt preview (Step 3.8).
+          <details id="source-details" style="display: none;">
+            <summary><span class="sum-meta" id="source-summary">Source</span></summary>
+            <div class="source-excerpt" id="source-excerpt"></div>
+          </details>
+
+          <div class="controls">
+            <button class="btn" id="btn-pause" type="button">Pause</button>
+            <button class="btn stop" id="btn-stop" type="button">Stop</button>
+            <button class="btn" id="btn-dismiss" type="button">Dismiss</button>
+            <button class="btn" id="btn-clear" type="button">Clear queue</button>
+          </div>
         </div>
-      </details>
-
-      <div class="controls">
-        <button class="btn" id="btn-pause" type="button">Pause</button>
-        <button class="btn stop" id="btn-stop" type="button">Stop</button>
-        <button class="btn" id="btn-dismiss" type="button">Dismiss</button>
-        <button class="btn" id="btn-clear" type="button">Clear queue</button>
       </div>
     </div>
   `;
@@ -300,6 +455,15 @@ function initOverlay(): void {
   const overlayFileInput = shadow.getElementById("overlay-file-input") as HTMLInputElement;
   const overlayDocBanner = shadow.getElementById("overlay-doc-banner") as HTMLElement;
 
+  const overlayCard = shadow.getElementById("overlay-card") as HTMLElement;
+  const btnMinimize = shadow.getElementById("btn-minimize") as HTMLButtonElement;
+  btnMinimize.addEventListener("click", () => {
+    const minimized = overlayCard.classList.toggle("min");
+    btnMinimize.setAttribute("aria-expanded", String(!minimized));
+    btnMinimize.setAttribute("aria-label", minimized ? "Expand ContextCue" : "Minimize ContextCue");
+    btnMinimize.title = minimized ? "Expand" : "Minimize";
+  });
+
   btnUploadDoc.addEventListener("click", () => {
     overlayFileInput.click();
   });
@@ -308,7 +472,7 @@ function initOverlay(): void {
     const file = overlayFileInput.files?.[0];
     if (!file) return;
     overlayDocBanner.style.display = "block";
-    overlayDocBanner.style.color = "#bae6fd";
+    overlayDocBanner.className = "doc-banner";
     overlayDocBanner.textContent = `Uploading '${file.name}'...`;
 
     try {
@@ -328,15 +492,15 @@ function initOverlay(): void {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        overlayDocBanner.style.color = "#fecaca";
+        overlayDocBanner.className = "doc-banner err";
         overlayDocBanner.textContent = `Upload failed: ${data.detail || res.statusText}`;
       } else {
         const doc = data.document;
-        overlayDocBanner.style.color = "#4ade80";
+        overlayDocBanner.className = "doc-banner ok";
         overlayDocBanner.textContent = `Document ready: ${doc.filename} (${doc.page_count} page(s), v${doc.version})`;
       }
     } catch (err) {
-      overlayDocBanner.style.color = "#fecaca";
+      overlayDocBanner.className = "doc-banner err";
       overlayDocBanner.textContent = `Upload error: ${err instanceof Error ? err.message : String(err)}`;
     } finally {
       overlayFileInput.value = "";
@@ -435,7 +599,7 @@ function initOverlay(): void {
         answerType.textContent = lastAnswerLabel || "General answer";
         answerText.textContent = lastAnswerText;
         if (lastSourceSummary && lastSourceExcerpt) {
-          // Step 3.8: Collapsed by default whenever a new question/answer arrives; expands on click
+          // Collapsed by default whenever a new question/answer arrives; expands on click
           if (lastQuestionText !== lastRenderedQuestion) {
             sourceDetails.open = false;
             lastRenderedQuestion = lastQuestionText;
