@@ -430,6 +430,8 @@ async def session_audio_stream(websocket: WebSocket, session_id: str) -> None:
                         },
                     )
     except WebSocketDisconnect:
+        pass
+    finally:
         session.question_queue.cancel_all()
         if worker_task and not worker_task.done():
             worker_task.cancel()

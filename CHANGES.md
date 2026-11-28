@@ -21,6 +21,23 @@
 
 ## Log (newest first)
 
+### [2026-11-28] Hardening: WebSocket cleanup, real /health llm_ready, exact Ollama model matching, upload size limit
+- **Tag / commit:** none yet / pending commit
+- **What changed (plain language):**
+  1. WebSocket cleanup now runs in a `finally:` in `session_audio_stream`, so every exit path (disconnect message, `WebSocketDisconnect`, "stop", unexpected error) cancels the question queue and the worker task.
+  2. `/health` `llm_ready` now calls `ollama_provider.is_ready()` instead of always returning `true`.
+  3. Ollama model matching is exact (`_model_matches`; a name without a tag counts as `:latest`). Configured `qwen2.5:1.5b` is no longer treated as installed when only `qwen2.5:7b` exists.
+  4. `POST /documents` reads at most the limit plus one byte and returns HTTP 413 above it. New setting `MAX_UPLOAD_MB` (default 25).
+- **Files added / edited / deleted:**
+  - Edited: `backend/app/sessions/ws.py`, `backend/app/api/routes.py`, `backend/app/providers/ollama_provider.py`, `backend/app/config.py`, `.env.example`
+  - Added: `backend/tests/test_hardening.py` (7 tests, with an autouse fixture that isolates the document store from the real `.local_docs`)
+- **Why:** Stale queue jobs and workers after a normal client disconnect; `/health` reported the model as ready even when it was not; a different tag of the same model family caused 404s from `/api/generate`; uploads had no size cap (README rule).
+- **Tested?** Yes. `test_hardening.py`, `test_documents_api.py` and `test_routing_policies.py` together: 16 passed, 0 failed.
+- **Result:** Worked.
+- **How to undo this change:** Revert the commit that contains these files (`git revert <commit>`). Nothing was installed, so there is nothing else to remove.
+- **Decisions the user made in this step:** None.
+- **Open questions left:** None.
+
 ### [2026-11-28 13:49] Phase 4 (Steps 4.1–4.7): Realistic meeting benchmark, per-stage latency logging, failure recovery, prompt-injection resistance, and security checklist
 - **Tag / commit:** `checkpoint-4.7`
 - **What changed (plain language):**

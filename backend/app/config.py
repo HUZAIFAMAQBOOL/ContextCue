@@ -22,6 +22,7 @@ class Settings:
         self.answer_provider: str = os.getenv("ANSWER_PROVIDER", "local").strip() or "local"
         self.enable_api_mode: bool = os.getenv("ENABLE_API_MODE", "false").lower() == "true"
         self.enable_name_filter: bool = os.getenv("ENABLE_NAME_FILTER", "false").lower() == "true"
+        self.MAX_UPLOAD_BYTES: int = int(float(os.getenv("MAX_UPLOAD_MB", "25")) * 1024 * 1024)
 
     def is_origin_allowed(self, origin: str | None) -> bool:
         if not origin:

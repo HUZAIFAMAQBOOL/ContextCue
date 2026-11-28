@@ -33,6 +33,15 @@ class LocalOllamaProvider(AnswerProvider):
     def provider_mode(self) -> str:
         return "local"
 
+    def _model_matches(self, installed: str) -> bool:
+        """Exact match; a name without a tag is treated as ':latest' on either side."""
+
+        def norm(name: str) -> str:
+            name = name.strip()
+            return name if ":" in name else f"{name}:latest"
+
+        return norm(installed) == norm(self.model_name)
+
     async def is_ready(self) -> bool:
         try:
             async with httpx.AsyncClient(timeout=2.0) as client:
@@ -41,10 +50,7 @@ class LocalOllamaProvider(AnswerProvider):
                     return False
                 data = res.json()
                 models = [m.get("name", "") for m in data.get("models", [])]
-                return any(
-                    m == self.model_name or m.startswith(self.model_name.split(":")[0])
-                    for m in models
-                )
+                return any(self._model_matches(m) for m in models)
         except Exception:
             return False
 
@@ -67,7 +73,7 @@ class LocalOllamaProvider(AnswerProvider):
                     info["ollama_reachable"] = True
                     for m in tags_res.json().get("models", []):
                         name = m.get("name", "")
-                        if name == self.model_name or name.startswith(self.model_name.split(":")[0]):
+                        if self._model_matches(name):
                             info["model_installed"] = True
                             info["model_configured"] = name
                             info["digest"] = m.get("digest", "")[:12]
