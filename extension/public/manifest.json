@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Local Meeting Assistant",
+  "name": "ContextCue",
   "version": "0.1.0",
   "description": "Local-first meeting assistant for Google Meet (local STT, RAG, and Ollama answers).",
   "permissions": [
@@ -14,7 +14,7 @@
     "http://127.0.0.1:8765/*"
   ],
   "action": {
-    "default_title": "Local Meeting Assistant",
+    "default_title": "ContextCue",
     "default_popup": "src/popup/index.html"
   },
   "background": {
