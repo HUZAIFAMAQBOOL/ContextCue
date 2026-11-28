@@ -189,3 +189,5 @@ When it starts, you will see:
   Click the blue **`+ Add File`** button in the popup (or **`+ Upload Doc`** directly on the Google Meet overlay) to open a persistent uploader tab that never closes when the system file dialog opens.
 - **`Local model 'qwen2.5:1.5b' is not ready in Ollama`:**
   Make sure Ollama is running (`ollama serve`) and run `ollama pull qwen2.5:1.5b`.
+- **Model download hangs on first start (faster-whisper `model.bin` stuck at 0 bytes as `*.incomplete` in `~/.cache/huggingface/hub`):**
+  Delete the `.incomplete` files and the matching entry in `.locks`, then run the Step D warmup again with `HF_HUB_DISABLE_XET=1` (PowerShell: `$env:HF_HUB_DISABLE_XET="1"`; bash: prefix the command with `HF_HUB_DISABLE_XET=1`).

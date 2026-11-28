@@ -54,7 +54,7 @@ async def get_health(x_session_token: str | None = Header(default=None)) -> dict
         "status": "ok",
         "provider_mode": settings.answer_provider,
         "stt_ready": stt_engine.is_ready,
-        "llm_ready": True,
+        "llm_ready": await ollama_provider.is_ready(),
         "llm_model": ollama_provider.model_name,
         "index_ready": document_store.index_ready or DEMO_PDF_PATH.exists(),
         "document_count": len(document_store.list_documents()),
@@ -82,7 +82,13 @@ async def upload_document(
 ) -> dict:
     verify_session_token(x_session_token)
     filename = file.filename or ""
-    raw_bytes = await file.read()
+    limit = settings.MAX_UPLOAD_BYTES
+    raw_bytes = await file.read(limit + 1)
+    if len(raw_bytes) > limit:
+        raise HTTPException(
+            status_code=413,
+            detail=f"File too large. Maximum upload size is {limit} bytes.",
+        )
     try:
         record = document_store.upload_document(filename=filename, raw_bytes=raw_bytes, selected=True)
     except ValueError as exc:
