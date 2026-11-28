@@ -66,3 +66,17 @@ desktop.ini
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# AI agent internal scaffolding & course workflow markdown files
+.agents/
+GEMINI.md
+IMPLEMENTATION_PLAN.md
+PROJECT_STATE.md
+CHANGES.md
+docs/
+backend/README.md
+demo-data/README.md
+evaluation/README.md
+extension/README.md
+scripts/README.md
+shared/protocol.md
