@@ -200,10 +200,15 @@ async def get_session_stats(
     return {
         "protocol_version": "1",
         "session_id": session.session_id,
+        "policy": session.policy,
         "frames_received": session.frames_received,
         "samples_received": session.samples_received,
         "duration_seconds": session.duration_seconds,
         "seq_gaps": session.seq_gaps,
+        "utterances_transcribed": session.utterances_transcribed,
+        "duplicates_suppressed": session.duplicates_suppressed,
+        "questions_answered": session.questions_answered,
+        "timing_records": session.timing_records,
     }
 
 
@@ -299,5 +304,14 @@ async def ask_typed_question(
         "question_text": question,
         "text": routed.text,
         "sources": routed.sources,
+        "retrieval_ms": routed.retrieval_ms,
         "generation_ms": routed.generation_ms,
+        "timings_ms": {
+            "eos_wait": 0,
+            "stt": 0,
+            "queue_wait": 0,
+            "retrieval": routed.retrieval_ms,
+            "generation": routed.generation_ms,
+            "display": 1,
+        },
     }

@@ -15,6 +15,8 @@ class QuestionJob:
     question_text: str
     created_at_ms: int
     transcript_snapshot: list[str] = field(default_factory=list)
+    stt_ms: int = 0
+    eos_wait_ms: int = 800
     started_at_ms: int | None = None
     completed_at_ms: int | None = None
     cancelled: bool = False
@@ -66,6 +68,8 @@ class QuestionQueue:
         question_text: str,
         transcript_snapshot: list[str] | None = None,
         now_ms: int | None = None,
+        stt_ms: int = 0,
+        eos_wait_ms: int = 800,
     ) -> EnqueueResult:
         if len(self._pending) >= self.max_pending:
             self.overflow_count += 1
@@ -83,6 +87,8 @@ class QuestionQueue:
             question_text=question_text.strip(),
             created_at_ms=ts_ms,
             transcript_snapshot=list(transcript_snapshot or []),
+            stt_ms=stt_ms,
+            eos_wait_ms=eos_wait_ms,
         )
         self._pending.append(job)
         return EnqueueResult(

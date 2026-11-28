@@ -31,6 +31,7 @@ class SessionState:
     utterances_transcribed: int = 0
     duplicates_suppressed: int = 0
     questions_answered: int = 0
+    timing_records: list[dict] = field(default_factory=list)
 
     @property
     def duration_seconds(self) -> float:
@@ -73,6 +74,7 @@ class SessionManager:
             # Reset all in-memory rolling context, VAD buffers, deduplicator, and queued questions
             sess.rolling_transcript.clear()
             sess.pcm_buffer.clear()
+            sess.timing_records.clear()
             sess.last_transcript = ""
             sess.vad.reset()
             sess.question_queue.cancel_all()

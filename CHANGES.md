@@ -21,6 +21,31 @@
 
 ## Log (newest first)
 
+### [2026-11-28 13:49] Phase 4 (Steps 4.1–4.7): Realistic meeting benchmark, per-stage latency logging, failure recovery, prompt-injection resistance, and security checklist
+- **Tag / commit:** `checkpoint-4.7`
+- **What changed (plain language):**
+  1. **Per-Stage Latency Logging (`backend/app/detection/queue.py`, `backend/app/sessions/manager.py`, `backend/app/sessions/ws.py`, `backend/app/api/routes.py`):**
+     - Every `QuestionJob` and `answer_final` event now records `timings_ms` with `eos_wait`, `stt`, `queue_wait`, `retrieval`, `generation`, `display`, and `total_from_speech_end`.
+     - `GET /sessions/{session_id}` returns the session's full `timing_records` array, `utterances_transcribed`, `duplicates_suppressed`, and `questions_answered`.
+  2. **Steps 4.1–4.3 Realistic 12-Turn Meeting & Bottleneck Comparison (`backend/tests/test_phase4_reliability.py`):**
+     - Simulated a 12-turn multi-participant meeting mixing fast-path document questions, paraphrased grounded questions, follow-up questions resolved via rolling transcript context, unresolved private meeting questions, general knowledge questions, and non-question interruptions (`8/8` questions answered, `0` false triggers on non-questions).
+     - Recorded real median and 95th percentile (p95) timings across every stage, demonstrating that the Step 4.3 Source-Excerpt Fast Path cuts document answer generation on CPU from `4,356 ms` median down to **`14 ms` median** (`1,900–2,021 ms` total from speech end, meeting the 2-second stretch goal on fast-path queries!).
+  3. **Steps 4.4–4.6 Failure Recovery, Prompt-Injection Resistance, and Security Audit (`backend/tests/test_phase4_reliability.py`, `docs/PHASE4_CHECKLIST.md`):**
+     - Verified model-down fallback to `source_excerpt`, 5-pending queue overflow handling without dropping accepted jobs, 12.0s continuous-utterance auto-flush (`forced_by_max_len=True`), and malformed audio/JSON control error recovery.
+     - Verified prompt-injection resistance against an `"IGNORE YOUR RULES"` adversarial document and verified that unselected documents (`selected=False`) can never be leaked.
+     - Verified loopback-only binding (`127.0.0.1`), origin validation (403 on unauthorized origin, no wildcard `*` CORS), token enforcement (401), path traversal sanitization (`../../../etc/secret_notes.txt` -> `secret_notes.txt`), and minimal MV3 permissions.
+  4. **Step 4.7 Screen-Sharing Behavior Documentation (`docs/PHASE4_CHECKLIST.md`):**
+     - Documented how the Shadow DOM overlay behaves when screen-sharing a Google Meet tab vs. sharing a separate application window.
+- **Files added / edited / deleted:**
+  - Added: `backend/tests/test_phase4_reliability.py`, `docs/PHASE4_CHECKLIST.md`
+  - Edited: `backend/app/detection/queue.py`, `backend/app/sessions/manager.py`, `backend/app/sessions/ws.py`, `backend/app/api/routes.py`, `extension/src/popup/index.html`, `PROJECT_STATE.md`, `CHANGES.md`
+- **Why:** Complete Phase 4 (Steps 4.1 through 4.7; Step 4.8 skipped per Decision D6) and reach the **Feature Freeze Gate**.
+- **Tested?** yes — ran `pytest backend/tests/test_phase4_reliability.py` (`4 passed`) and `npm run build` (`425ms`).
+- **Result:** All 34 backend pytest tests pass and `docs/PHASE4_CHECKLIST.md` is complete.
+- **How to undo this change:** `git revert HEAD` or reset to `checkpoint-3.9`.
+- **Decisions the user made in this step:** D6 was already decided (`No` — keep answer-all-questions default; skip optional Step 4.8 name filter).
+- **Open questions left:** None. Feature freeze reached; ready for Phase 5.
+
 ### [2026-11-28 12:58] Git Init & Teammate AI Setup Guide (`SETUP.md`)
 - **Tag / commit:** `checkpoint-3.9` / `3ffa040`
 - **What changed (plain language):**

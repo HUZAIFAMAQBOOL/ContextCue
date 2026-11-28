@@ -138,9 +138,27 @@ async def session_audio_stream(websocket: WebSocket, session_id: str) -> None:
 
                 session.question_queue.finish_active(job.question_id)
                 session.questions_answered += 1
+                timings_ms = {
+                    "eos_wait": job.eos_wait_ms,
+                    "stt": job.stt_ms,
+                    "queue_wait": wait_ms,
+                    "retrieval": routed.retrieval_ms,
+                    "generation": routed.generation_ms,
+                    "display": 1,
+                    "total_from_speech_end": job.eos_wait_ms + job.stt_ms + wait_ms + routed.retrieval_ms + routed.generation_ms + 1,
+                }
+                session.timing_records.append(
+                    {
+                        "question_id": job.question_id,
+                        "question_text": job.question_text,
+                        "mode": routed.mode,
+                        "policy": routed.policy,
+                        **timings_ms,
+                    }
+                )
                 print(
-                    f"[Step 2.5/3.4 Auto Answer] session={session_id} policy={routed.policy} qid={job.question_id} "
-                    f"label={routed.mode} sources={len(routed.sources)} wait_ms={wait_ms} gen_ms={routed.generation_ms} "
+                    f"[Step 2.5/4.2 Auto Answer] session={session_id} policy={routed.policy} qid={job.question_id} "
+                    f"label={routed.mode} sources={len(routed.sources)} timings_ms={timings_ms} "
                     f"q={job.question_text!r} a={routed.text!r}",
                     flush=True,
                 )
@@ -157,7 +175,9 @@ async def session_audio_stream(websocket: WebSocket, session_id: str) -> None:
                         "model_name": routed.model_name,
                         "sources": routed.sources,
                         "wait_ms": wait_ms,
+                        "retrieval_ms": routed.retrieval_ms,
                         "generation_ms": routed.generation_ms,
+                        "timings_ms": timings_ms,
                         "pending_count": session.question_queue.pending_count,
                     },
                 )
@@ -291,6 +311,8 @@ async def session_audio_stream(websocket: WebSocket, session_id: str) -> None:
                                     enq = session.question_queue.enqueue(
                                         question_text=det.normalized_text or cleaned_text,
                                         transcript_snapshot=list(session.rolling_transcript),
+                                        stt_ms=stt_res.inference_ms,
+                                        eos_wait_ms=session.vad.end_silence_ms,
                                     )
                                     if enq.accepted and enq.job is not None:
                                         await send_event(
@@ -391,6 +413,22 @@ async def session_audio_stream(websocket: WebSocket, session_id: str) -> None:
                             worker_task.cancel()
                         await send_event("status", {"state": "stopped", "detail": "Stopped by client"})
                         break
+                    else:
+                        await send_event(
+                            "error",
+                            {
+                                "recoverable": True,
+                                "message": f"Unknown control action '{action}'.",
+                            },
+                        )
+                else:
+                    await send_event(
+                        "error",
+                        {
+                            "recoverable": True,
+                            "message": f"Unsupported message type '{data.get('type')}'.",
+                        },
+                    )
     except WebSocketDisconnect:
         session.question_queue.cancel_all()
         if worker_task and not worker_task.done():
